@@ -53,14 +53,16 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease
 
-      - name: Prepare APK artifact
+      - name: Prepare versioned APK artifact
         run: |
+          APP_VERSION=$(node -p "require('./package.json').version")
+          echo "APP_VERSION=$APP_VERSION" >> $GITHUB_ENV
           mkdir -p release-apk
-          cp android/app/build/outputs/apk/release/app-release.apk release-apk/GirlsCantPlay-android.apk
+          cp android/app/build/outputs/apk/release/app-release.apk "release-apk/GirlsCantPlay-v${APP_VERSION}.apk"
 
       - name: Upload Android APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GirlsCantPlay-android-apk
-          path: release-apk/GirlsCantPlay-android.apk
+          name: GirlsCantPlay-v${{ env.APP_VERSION }}-apk
+          path: release-apk/GirlsCantPlay-v${{ env.APP_VERSION }}.apk
           retention-days: 30

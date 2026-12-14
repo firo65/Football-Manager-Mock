@@ -1,0 +1,19 @@
+{
+  "name": "Girls Can't Play! — Tactical Idol Raising Sim",
+  "short_name": "Girls Can't Play!",
+  "description": "Coach Northstar Futsal 5 across a 12-week campaign with real-time 2D 5v5 tactics, 5 playable captain story routes, and an original soundtrack.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14110f",
+  "theme_color": "#2b2724",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

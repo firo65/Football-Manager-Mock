@@ -49,6 +49,10 @@ export type FormationType =
 
 export const FIVE_A_SIDE_SIZE = 5;
 
+export const WEEKLY_TRAINING_SLOTS = 3;
+
+export const WEEKLY_SLOT_LABELS = ['Mon–Tue', 'Wed–Thu', 'Fri Prep'] as const;
+
 export type TacticalStyle = 'Balanced' | 'Attacking' | 'Counter';
 
 export type PlayerMood =
@@ -487,6 +491,10 @@ export interface MatchResult {
   score: number;
   crowdReaction: CrowdReaction;
   statChecks: StatCheckResult[];
+  firstHalfStatChecks?: StatCheckResult[];
+  halftimeTactic?: TacticalStyle | string;
+  halftimeFormation?: FormationType;
+  courtCondition?: CourtConditionId;
   logMessages: string[];
   rewards: {
     fundsEarned: number;
@@ -521,6 +529,22 @@ export interface OpponentZoneRatings {
 }
 
 export type MatchPrepId = 'none' | 'video_brief' | 'cryo_gel' | 'media_hype';
+
+export type CourtConditionId =
+  | 'standard_hardwood'
+  | 'slick_hardwood'
+  | 'tight_cage'
+  | 'high_humidity'
+  | 'tv_spotlight'
+  | 'echoing_acoustics';
+
+export interface CourtConditionDefinition {
+  id: CourtConditionId;
+  name: string;
+  emoji: string;
+  effectSummary: string;
+  description: string;
+}
 
 export interface MatchPrepDefinition {
   id: Exclude<MatchPrepId, 'none'>;
@@ -613,9 +637,35 @@ export interface HalftimeZoneReport {
   advice: string;
 }
 
+export type OnboardingStepId =
+  | 'invite'
+  | 'scout_preview'
+  | 'stat_attack'
+  | 'stat_defense'
+  | 'stat_technique'
+  | 'stat_captaincy_1'
+  | 'stat_captaincy_2'
+  | 'drill_pick'
+  | 'drill_energy_1'
+  | 'drill_energy_2'
+  | 'drill_ready'
+  | 'friendly_stance'
+  | 'friendly_shape'
+  | 'friendly_prep_video'
+  | 'friendly_prep_cryo'
+  | 'friendly_prep_media'
+  | 'friendly_ht'
+  | 'friendly_ft'
+  | 'friendly_ft_2'
+  | 'done';
+
+export type GameDifficulty = 'story' | 'tactical';
+
 export interface HalftimeMatchState {
   week: number;
+  difficulty?: GameDifficulty;
   isOfficial?: boolean;
+  isFriendlyTutorial?: boolean;
   eventName: string;
   baseDifficulty: number;
   scaledOpponentRating: number;
@@ -624,6 +674,7 @@ export interface HalftimeMatchState {
   opponentTactic: TacticalStyle;
   opponentFormation?: FormationType;
   bossPerkId?: BossFixturePerk['id'];
+  courtConditionId?: CourtConditionId;
   activeMatchPrep?: MatchPrepId;
   freshBounce?: boolean;
   eventMatchBonus?: EventMatchBonus;
@@ -672,19 +723,37 @@ export interface CampaignRunEvaluation {
 export type CharacterExpression =
   | 'neutral'
   | 'happy'
+  | 'celebrate'
   | 'fired_up'
   | 'tired'
-  | 'serious';
+  | 'serious'
+  | 'annoyed'
+  | 'sad'
+  | 'confused'
+  | 'surprised';
 
 export type DialogueTrigger =
   | 'menu_idle'
   | 'tap'
   | 'low_energy'
+  | 'repeat_drill'
+  | 'zone_gap'
   | 'spotlight_tip'
   | 'camp_breakthrough'
   | 'camp_slump'
   | 'camp_recovery'
   | 'pre_boss'
+  | 'match_live'
+  | 'goal_scored'
+  | 'opp_goal'
+  | 'gk_save'
+  | 'rival_skip'
+  | 'rival_ignored'
+  | 'open_net_ignored'
+  | 'duo_pass'
+  | 'shot_miss'
+  | 'dribble_win'
+  | 'tackle_win'
   | 'post_win'
   | 'post_draw'
   | 'post_loss';

@@ -1,7 +1,7 @@
-import { CheckCircle2, Sparkles, Trophy, XCircle } from 'lucide-react';
+import { Building2 } from 'lucide-react';
+import { localizeFacility, tr, useLanguage } from '../i18n';
 import { FACILITY_CATALOG } from '../mockData';
 import type {
-  CaptainMilestone,
   FacilityId,
   HalftimeMatchState,
   Team,
@@ -10,167 +10,109 @@ import { CoachTipBanner } from './CoachTutorial';
 
 export function ClubFacilitiesView({
   team,
-  milestones,
   halftimeState,
   isCampaignOver,
   onUnlockFacility,
 }: {
   team: Team;
-  milestones: CaptainMilestone[];
   halftimeState: HalftimeMatchState | null;
   isCampaignOver: boolean;
   onUnlockFacility: (facilityId: FacilityId, cost: number) => void;
 }) {
+  const { language } = useLanguage();
   return (
-    <div className="space-y-5">
-      <div>
-        <h2 className="text-xl font-bold text-white">
-          Club Infrastructure &amp; Captain Milestones
+    <div className="space-y-4">
+      <div className="space-y-1">
+        <h2 className="font-display text-xl font-extrabold text-[#f4efe6]">
+          {tr(language, 'Club Infrastructure', 'Infraestructura del club', 'クラブ施設')}
         </h2>
-        <p className="text-sm text-slate-400">
-          Unlock Club Facilities for season-wide bonuses and track Captain Milestones.
+        <p className="text-sm text-[#ded6cc]">
+          {tr(
+            language,
+            'Unlock Club Facilities for season-wide bonuses.',
+            'Desbloquea instalaciones para sumar bonos toda la temporada.',
+            'クラブ施設を解放してシーズン通期のボーナスを得よう。'
+          )}
         </p>
       </div>
 
       {!isCampaignOver && (
         <CoachTipBanner
           hintId="hint_club_facilities"
-          title="Early Facilities Pay Off"
-          body="Tier-1 Gym & Rehab reduce drain and slump risk every week from kickoff to Week 12."
+          title={tr(
+            language,
+            'Early Facilities Pay Off',
+            'Invertir temprano rinde',
+            '早めの設備投資が鍵'
+          )}
+          body={tr(
+            language,
+            'Early P.E. Conditioning & Ice-Bath upgrades reduce drain and slump risk every week from kickoff to Nationals.',
+            'Mejorar pronto el gimnasio y la enfermería reduce el desgaste y el riesgo de bajón cada semana hasta Nacionales.',
+            '序盤に体育フィジカルとアイスバスを強化すると、開幕から全国大会まで毎週の消耗とスランプのリスクを抑えられます。'
+          )}
           guideSection="season"
         />
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-slate-900/75 border border-slate-800/70 rounded-2xl p-5 space-y-3.5">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Trophy className="w-4 h-4 text-amber-400" />
-              Captain Career Milestones
-            </h3>
-            <span className="text-xs tabular-nums text-slate-400">
-              {milestones.filter((m) => m.isCompleted).length}/
-              {milestones.length} Completed
-            </span>
-          </div>
-
-          <div className="space-y-2.5">
-            {milestones.map((m) => {
-              const pct = Math.min(
-                100,
-                Math.round((m.currentValue / Math.max(1, m.targetValue)) * 100)
-              );
-              return (
-                <div
-                  key={m.id}
-                  title={m.description}
-                  className={`p-3 rounded-xl border space-y-2 ${
-                    m.isCompleted
-                      ? 'bg-emerald-950/25 border-emerald-500/35'
-                      : m.isFailed
-                      ? 'bg-rose-950/25 border-rose-500/35 opacity-75'
-                      : 'bg-slate-950/55 border-slate-800/60'
-                  }`}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                      {m.isCompleted ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                      ) : m.isFailed ? (
-                        <XCircle className="w-3.5 h-3.5 text-rose-400" />
-                      ) : null}
-                      {m.title}
-                    </span>
-                    <span className="text-[11px] tabular-nums px-2 py-0.5 rounded bg-amber-500/12 text-amber-300">
-                      +{m.rewardPerk.amount} {m.rewardPerk.type} • Wk{' '}
-                      {m.deadlineWeek}
-                    </span>
-                  </div>
-                  <div className="space-y-1">
-                    <div className="flex justify-between text-[11px] tabular-nums text-slate-300">
-                      <span>
-                        {m.currentValue} / {m.targetValue}
-                      </span>
-                      <span>{pct}%</span>
-                    </div>
-                    <div className="w-full h-1.5 rounded-full bg-slate-800/80 overflow-hidden">
-                      <div
-                        className={`h-full rounded-full ${
-                          m.isCompleted
-                            ? 'bg-emerald-400'
-                            : m.isFailed
-                            ? 'bg-rose-500'
-                            : 'bg-amber-400'
-                        }`}
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+      <div className="bg-[#f5f0e6] border-[1.5px] border-[#161e29] rounded-md p-3.5 sm:p-5 space-y-3 shadow-[3px_3px_0_#0c120f] text-[#161e29]">
+        <div className="flex items-center justify-between pb-2 border-b border-[#161e29]/15">
+          <h3 className="font-display text-base font-extrabold text-[#161e29] flex items-center gap-2">
+            <Building2 className="w-4 h-4 text-[#15803d]" />
+            {tr(language, 'Club Facilities', 'Instalaciones del club', 'クラブ施設')}
+          </h3>
+          <span className="text-xs tabular-nums font-bold text-[#161e29]">
+            {tr(language, 'Budget:', 'Presupuesto:', '予算:')} ¥{team.funds.toLocaleString()}
+          </span>
         </div>
 
-        <div className="bg-slate-900/75 border border-slate-800/70 rounded-2xl p-5 space-y-3.5">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-sky-400" />
-              Club Facilities
-            </h3>
-            <span className="text-xs tabular-nums font-semibold text-emerald-400">
-              Budget: ¥{team.funds.toLocaleString()}
-            </span>
-          </div>
-
-          <div className="space-y-2.5 max-h-[26rem] overflow-y-auto pr-1">
-            {FACILITY_CATALOG.map((fac) => {
-              const isUnlocked = team.unlockedFacilities.includes(fac.id);
-              const canAfford = team.funds >= fac.cost;
-              return (
-                <div
-                  key={fac.id}
-                  title={fac.description}
-                  className={`p-3 rounded-xl border flex items-center justify-between gap-3 ${
-                    isUnlocked
-                      ? 'bg-emerald-950/20 border-emerald-500/30'
-                      : 'bg-slate-950/55 border-slate-800/60'
-                  }`}
-                >
-                  <div className="space-y-0.5">
-                    <p className="text-xs font-bold text-white flex items-center gap-2">
-                      {fac.name}
-                      {isUnlocked && (
-                        <span className="text-[11px] font-medium px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-300">
-                          Active
-                        </span>
-                      )}
-                    </p>
-                    <p className="text-xs text-emerald-300">{fac.perkSummary}</p>
-                    <p className="text-[11px] tabular-nums text-slate-400">
-                      Upkeep ¥{fac.weeklyUpkeep}/wk
-                    </p>
-                  </div>
-                  {!isUnlocked && (
-                    <button
-                      type="button"
-                      disabled={
-                        !canAfford || Boolean(halftimeState) || isCampaignOver
-                      }
-                      onClick={() => onUnlockFacility(fac.id, fac.cost)}
-                      className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold tabular-nums transition ${
-                        canAfford && !halftimeState && !isCampaignOver
-                          ? 'bg-sky-500 hover:bg-sky-400 text-slate-950 cursor-pointer'
-                          : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                      }`}
-                    >
-                      ¥{fac.cost.toLocaleString()}
-                    </button>
-                  )}
+        <div className="divide-y divide-[#161e29]/12 sm:max-h-[26rem] sm:overflow-y-auto sm:pr-1">
+          {FACILITY_CATALOG.map((fac) => {
+            const isUnlocked = team.unlockedFacilities.includes(fac.id);
+            const canAfford = team.funds >= fac.cost;
+            const loc = localizeFacility(fac, language);
+            return (
+              <div
+                key={fac.id}
+                title={loc.description}
+                className={`py-3 px-2 first:pt-1 last:pb-1 flex items-center justify-between gap-3 rounded ${
+                  isUnlocked ? 'bg-[#dcfce7]/55' : ''
+                }`}
+              >
+                <div className="space-y-0.5 min-w-0">
+                  <p className="text-sm font-display font-bold text-[#161e29] flex items-center gap-2 flex-wrap">
+                    <span>{loc.name}</span>
+                    {isUnlocked && (
+                      <span className="text-xs font-bold text-[#15803d]">
+                        ✓ {tr(language, 'Active', 'Activo', '稼働中')}
+                      </span>
+                    )}
+                  </p>
+                  <p className="text-xs font-medium text-[#166534]">{loc.perkSummary}</p>
+                  <p className="text-xs tabular-nums text-[#475569]">
+                    {tr(language, 'Upkeep', 'Mant.', '維持費')} ¥{fac.weeklyUpkeep}/
+                    {tr(language, 'wk', 'sem', '週')}
+                  </p>
                 </div>
-              );
-            })}
-          </div>
+                {!isUnlocked && (
+                  <button
+                    type="button"
+                    disabled={
+                      !canAfford || Boolean(halftimeState) || isCampaignOver
+                    }
+                    onClick={() => onUnlockFacility(fac.id, fac.cost)}
+                    className={`shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-md text-xs font-bold tabular-nums border transition-[background-color,transform] duration-150 ease-out ${
+                      canAfford && !halftimeState && !isCampaignOver
+                        ? 'bg-[#fde68a] hover:bg-[#fcd34d] text-[#161e29] border-[#161e29] shadow-[1px_1px_0_#0c120f] cursor-pointer active:translate-y-px'
+                        : 'bg-[#e2e8f0] text-[#64748b] border-[#cbd5e1] cursor-not-allowed'
+                    }`}
+                  >
+                    ¥{fac.cost.toLocaleString()}
+                  </button>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

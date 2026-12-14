@@ -1,3 +1,4 @@
+import type { GameLanguage } from './GameSettingsContext';
 import {
   BossFixturePerk,
   CampaignRunEvaluation,
@@ -6,6 +7,7 @@ import {
   CaptainEvent,
   CaptainMilestone,
   CaptainStats,
+  CourtConditionId,
   CrowdReaction,
   DAYS_OF_WEEK,
   DrillDefinition,
@@ -13,6 +15,7 @@ import {
   EventMatchBonus,
   FacilityId,
   FormationType,
+  GameDifficulty,
   GoalkeeperAttributeKey,
   GoalkeeperAttributes,
   GoalkeeperPlayer,
@@ -58,6 +61,64 @@ import {
 
 export const REST_TASK_ID = 'task_rest_recovery';
 export const BURNOUT_RECOVERY_STRESS_THRESHOLD = 25;
+
+export interface DifficultyConfig {
+  difficulty: GameDifficulty;
+  opponentScale: number;
+  slumpChanceMult: number;
+  statGainMult: number;
+  counterBonusScale: number;
+  injuryEnabled: boolean;
+  cutoffPoints: number;
+  economyMult: number;
+}
+
+/**
+ * Central difficulty configuration.
+ * 'tactical' preserves exact baseline numbers; 'story' softens scaling/risks and boosts rewards.
+ */
+export function getDifficultyConfig(
+  difficulty: GameDifficulty = 'tactical'
+): DifficultyConfig {
+  if (difficulty === 'story') {
+    return {
+      difficulty: 'story',
+      opponentScale: 0.88,
+      slumpChanceMult: 0.45,
+      statGainMult: 1.25,
+      counterBonusScale: 1.06,
+      injuryEnabled: false,
+      cutoffPoints: 12,
+      economyMult: 1.25,
+    };
+  }
+  return {
+    difficulty: 'tactical',
+    opponentScale: 1.0,
+    slumpChanceMult: 1.0,
+    statGainMult: 1.0,
+    counterBonusScale: 1.0,
+    injuryEnabled: true,
+    cutoffPoints: 18,
+    economyMult: 1.0,
+  };
+}
+
+function computeDifficultyCounterScale(
+  difficulty: GameDifficulty | undefined,
+  tactic: TacticalStyle | string,
+  opponentTactic: TacticalStyle | undefined,
+  formation: FormationType,
+  opponentFormation: FormationType | undefined
+): number {
+  const diffCfg = getDifficultyConfig(difficulty);
+  if (diffCfg.counterBonusScale <= 1) return 1.0;
+  const tacticEdge = opponentTactic
+    ? getTacticalMatchupMultiplier(tactic, opponentTactic).attackMult > 1.0
+    : false;
+  const formEdge = getFormationMatchupMultiplier(formation, opponentFormation).hasAdvantage;
+  return tacticEdge || formEdge ? diffCfg.counterBonusScale : 1.0;
+}
 
 export const OUTFIELD_ATTR_KEYS: OutfieldAttributeKey[] = [
   'pace',
@@ -752,7 +813,10 @@ export function getCampRolePreview(
   };
 }
 
-export function getPlayerConditionSummary(player: Player): {
+export function getPlayerConditionSummary(
+  player: Player,
+  language: GameLanguage = 'en'
+): {
   label: string;
   emoji: string;
   arrow: string;
@@ -761,6 +825,8 @@ export function getPlayerConditionSummary(player: Player): {
   tone: 'emerald' | 'sky' | 'amber' | 'rose';
   hint: string;
 } {
+  const isEs = language === 'es';
+  const isJa = language === 'ja';
   const { stamina, stress, morale } = player.status;
   const energyScore = clamp0To100(
     Math.round(stamina * 0.55 + (100 - stress) * 0.45)
@@ -768,60 +834,88 @@ export function getPlayerConditionSummary(player: Player): {
 
   if ((player.injuryWeeksRemaining ?? 0) > 0) {
     return {
-      label: `Injured (${player.injuryWeeksRemaining} wk)`,
+      label: isJa
+        ? `負傷 (${player.injuryWeeksRemaining}週)`
+        : isEs
+        ? `Lesionada (${player.injuryWeeksRemaining} sem.)`
+        : `Injured (${player.injuryWeeksRemaining} wk)`,
       emoji: '🤕',
       arrow: '↓↓',
       energyScore,
       needsRest: true,
       tone: 'rose',
-      hint: `${player.injuryReason ?? 'Muscle strain'} (-38% effectiveness; heal via Physio Rehab ¥800 or Recovery Camp)`,
+      hint: isJa
+        ? `${player.injuryReason ?? '筋疲労'} (実力 -38%。フィジオ治療 ¥800 か休養キャンプで回復)`
+        : isEs
+        ? `${player.injuryReason ?? 'Distensión muscular'} (-38% rendimiento; sana con Fisio ¥800 o Descanso)`
+        : `${player.injuryReason ?? 'Muscle strain'} (-38% effectiveness; heal via Physio Rehab ¥800 or Recovery Camp)`,
     };
   }
 
   if (player.isBurnedOut || stress >= 95) {
     return {
-      label: 'Burned Out',
+      label: isJa ? 'バーンアウト' : isEs ? 'Fundida' : 'Burned Out',
       emoji: '🚨',
       arrow: '↓↓',
       energyScore,
       needsRest: true,
       tone: 'rose',
-      hint: 'Mandatory medical recovery in progress',
+      hint: isJa
+        ? 'ドクターストップによる強制休養中'
+        : isEs
+        ? 'Recuperación médica obligatoria en curso'
+        : 'Mandatory medical recovery in progress',
     };
   }
 
   if (stamina < 40 || stress > 62) {
     return {
-      label: 'Tired — Needs Rest',
+      label: isJa
+        ? '疲労 — 休養が必要'
+        : isEs
+        ? 'Cansada — Necesita descanso'
+        : 'Tired — Needs Rest',
       emoji: '😫',
       arrow: '↘',
       energyScore,
       needsRest: true,
       tone: 'amber',
-      hint: 'Switch to Full Recovery Rest to prevent drill mishaps',
+      hint: isJa
+        ? '不調・ケガを防ぐためリカバリー休養を推奨'
+        : isEs
+        ? 'Cambia a Sesión de recuperación para evitar bajones en práctica'
+        : 'Switch to Full Recovery Rest to prevent drill mishaps',
     };
   }
 
   if (stamina >= 72 && stress <= 30 && morale >= 70) {
     return {
-      label: 'Peak Form',
+      label: isJa ? '絶好調' : isEs ? 'Al tope' : 'Peak Form',
       emoji: '😃',
       arrow: '↗',
       energyScore,
       needsRest: false,
       tone: 'emerald',
-      hint: 'Fresh legs and high morale (+Stat & Match boost)',
+      hint: isJa
+        ? 'フレッシュな脚と高い士気 (練習・試合にボーナス)'
+        : isEs
+        ? 'Piernas frescas y moral alta (+bono en práctica y partido)'
+        : 'Fresh legs and high morale (+Stat & Match boost)',
     };
   }
 
   return {
-    label: 'Match Ready',
+    label: isJa ? '出場可能' : isEs ? 'Lista para jugar' : 'Match Ready',
     emoji: '😐',
     arrow: '→',
     energyScore,
     needsRest: false,
     tone: 'sky',
-    hint: 'Steady condition for training and 5v5 matches',
+    hint: isJa
+      ? '練習も5v5の試合も安定してこなせる状態'
+      : isEs
+      ? 'Estado parejo para entrenar y jugar partidos 5v5'
+      : 'Steady condition for training and 5v5 matches',
   };
 }
 
@@ -847,7 +941,8 @@ export function getFormationProfile(
         midfieldMult: 1.09,
         defenseMult: 0.94,
         paceMult: 1.04,
-        summary: '+9% Midfield & +4% Pace, -6% Defense',
+        summary:
+          'One anchor, two wide runners, and a point up top. Great for keeping the ball and stretching lanes, though it leaves space behind.',
       };
     case '1-2-1-1':
       return {
@@ -857,7 +952,8 @@ export function getFormationProfile(
         midfieldMult: 1.03,
         defenseMult: 1.09,
         paceMult: 0.98,
-        summary: '+9% Defense & +3% Midfield, -5% Attack',
+        summary:
+          'Two defenders shielding the keeper with a central link and lone striker. Hard to break down, though our forward works mostly solo.',
       };
     case '1-1-1-2':
       return {
@@ -867,7 +963,8 @@ export function getFormationProfile(
         midfieldMult: 0.96,
         defenseMult: 0.91,
         paceMult: 1.05,
-        summary: '+10% Attack & +5% Pace, -9% Defense',
+        summary:
+          'Two forwards pinning their backline high up the court. Creates plenty of chances, but leaves the back exposed if they break out.',
       };
     case '1-2-2':
     default:
@@ -878,7 +975,8 @@ export function getFormationProfile(
         midfieldMult: 1.0,
         defenseMult: 1.03,
         paceMult: 1.0,
-        summary: '+3% Defense stability, balanced across all lanes',
+        summary:
+          'Two at the back and two up front in a tidy square. Keeps the back door locked while giving simple passing lanes.',
       };
   }
 }
@@ -920,7 +1018,7 @@ export function getFormationTraitResonance(
         midfieldMult: 1.0,
         defenseMult: 1.0,
         paceMult: 1.05,
-        activeLabel: '⚡💨 Twin-Press Resonance (+8% ATK, +5% PAC)',
+        activeLabel: '⚡💨 Twin-Press Resonance',
         unlockHint,
       };
     }
@@ -934,7 +1032,7 @@ export function getFormationTraitResonance(
         midfieldMult: 1.0,
         defenseMult: 1.0,
         paceMult: 1.02,
-        activeLabel: '⚡ Finisher Resonance (+5% ATK)',
+        activeLabel: '⚡ Finisher Resonance',
         unlockHint,
       };
     }
@@ -948,7 +1046,7 @@ export function getFormationTraitResonance(
         midfieldMult: 1.0,
         defenseMult: 1.0,
         paceMult: 1.04,
-        activeLabel: '💨 Turbo Press Resonance (+4% PAC/ATK)',
+        activeLabel: '💨 Turbo Press Resonance',
         unlockHint,
       };
     }
@@ -979,7 +1077,7 @@ export function getFormationTraitResonance(
         midfieldMult: 1.08,
         defenseMult: 1.0,
         paceMult: 1.0,
-        activeLabel: '🎯👑 Diamond Maestro Resonance (+8% MID, +4% ATK)',
+        activeLabel: '🎯👑 Diamond Maestro Resonance',
         unlockHint,
       };
     }
@@ -993,7 +1091,7 @@ export function getFormationTraitResonance(
         midfieldMult: 1.05,
         defenseMult: 1.0,
         paceMult: 1.0,
-        activeLabel: '🎯 Tempo Maestro Resonance (+5% MID, +3% ATK)',
+        activeLabel: '🎯 Tempo Maestro Resonance',
         unlockHint,
       };
     }
@@ -1007,7 +1105,7 @@ export function getFormationTraitResonance(
         midfieldMult: 1.04,
         defenseMult: 1.0,
         paceMult: 1.0,
-        activeLabel: '👑 Clutch Diamond Resonance (+4% MID)',
+        activeLabel: '👑 Clutch Diamond Resonance',
         unlockHint,
       };
     }
@@ -1038,7 +1136,7 @@ export function getFormationTraitResonance(
         midfieldMult: 1.03,
         defenseMult: 1.08,
         paceMult: 1.0,
-        activeLabel: '🧱🧤 Fortress Wall Resonance (+8% DEF, +3% MID)',
+        activeLabel: '🧱🧤 Fortress Wall Resonance',
         unlockHint,
       };
     }
@@ -1052,7 +1150,7 @@ export function getFormationTraitResonance(
         midfieldMult: 1.0,
         defenseMult: 1.05,
         paceMult: 1.0,
-        activeLabel: '🧱 Brick Wall Resonance (+5% DEF)',
+        activeLabel: '🧱 Brick Wall Resonance',
         unlockHint,
       };
     }
@@ -1066,7 +1164,7 @@ export function getFormationTraitResonance(
         midfieldMult: 1.0,
         defenseMult: 1.05,
         paceMult: 1.0,
-        activeLabel: '🧤 Sweeper Keeper Resonance (+5% DEF)',
+        activeLabel: '🧤 Sweeper Keeper Resonance',
         unlockHint,
       };
     }
@@ -1160,10 +1258,95 @@ export interface SquadZoneRatings {
   playerInGoal?: Player;
 }
 
+export interface CourtConditionModifiers {
+  attackMult: number;
+  midfieldMult: number;
+  defenseMult: number;
+  paceMult: number;
+  oppDefenseMult: number;
+  staminaDrainDelta: number;
+  rewardMult: number;
+}
+
+export function resolveCourtConditionModifiers(
+  conditionId?: CourtConditionId,
+  opts?: {
+    formation?: FormationType;
+    hasTrueKeeperInGoal?: boolean;
+    avgSquadStamina?: number;
+  }
+): CourtConditionModifiers {
+  switch (conditionId) {
+    case 'slick_hardwood':
+      return {
+        attackMult: 1,
+        midfieldMult: 1.04,
+        defenseMult: 1,
+        paceMult: 1.04,
+        oppDefenseMult: 1,
+        staminaDrainDelta: 2,
+        rewardMult: 1,
+      };
+    case 'tight_cage':
+      return {
+        attackMult: 1,
+        midfieldMult:
+          opts?.formation === '1-2-2' || opts?.formation === '1-1-2-1'
+            ? 1.03
+            : 1,
+        defenseMult: 1.04,
+        paceMult: 1,
+        oppDefenseMult: 1.04,
+        staminaDrainDelta: 0,
+        rewardMult: 1,
+      };
+    case 'high_humidity':
+      return {
+        attackMult: 1,
+        midfieldMult: 1,
+        defenseMult: 1,
+        paceMult: (opts?.avgSquadStamina ?? 100) >= 65 ? 1.04 : 0.96,
+        oppDefenseMult: 1,
+        staminaDrainDelta: 3,
+        rewardMult: 1,
+      };
+    case 'tv_spotlight':
+      return {
+        attackMult: 1.04,
+        midfieldMult: 1,
+        defenseMult: 1,
+        paceMult: 1,
+        oppDefenseMult: 1,
+        staminaDrainDelta: 0,
+        rewardMult: 1.25,
+      };
+    case 'echoing_acoustics':
+      return {
+        attackMult: 1,
+        midfieldMult: opts?.hasTrueKeeperInGoal ? 1.02 : 1,
+        defenseMult: opts?.hasTrueKeeperInGoal ? 1.04 : 1.01,
+        paceMult: 1,
+        oppDefenseMult: 1,
+        staminaDrainDelta: 0,
+        rewardMult: 1,
+      };
+    default:
+      return {
+        attackMult: 1,
+        midfieldMult: 1,
+        defenseMult: 1,
+        paceMult: 1,
+        oppDefenseMult: 1,
+        staminaDrainDelta: 0,
+        rewardMult: 1,
+      };
+  }
+}
+
 /**
  * Deterministic computation of the 5-a-side unit's 4 tactical zone ratings
  * (Attack, Midfield, Defense/GK, Transition Pace) incorporating Formation trade-offs,
- * Tactical Style, Captain aura, Facilities, and known Opponent Tactic matchups.
+ * Tactical Style, Captain aura, Facilities, Court Condition, and known Opponent Tactic matchups.
  */
 export function computeSquadZonePreview(
   team: Player[],
@@ -1176,7 +1359,9 @@ export function computeSquadZonePreview(
     activeMatchPrep?: MatchPrepId;
     freshBounce?: boolean;
     eventMatchBonus?: EventMatchBonus | null;
+    courtConditionId?: CourtConditionId;
     highTierDemandScale?: number;
+    tacticalDisplayScale?: number;
   }
 ): SquadZoneRatings {
   const fallbackPlayer = team[0]!;
@@ -1262,19 +1447,19 @@ export function computeSquadZonePreview(
   const tacticalSuiteBonus = options?.unlockedFacilities?.includes(
     'tactical_analysis_suite'
   )
-    ? 1.03
+    ? 1.04
     : 1.0;
   const sportsLabBonus = options?.unlockedFacilities?.includes(
     'sports_science_lab'
   )
-    ? 1.04
+    ? 1.06
     : 1.0;
   const warRoomBonus = options?.unlockedFacilities?.includes(
     'championship_war_room'
   )
-    ? 1.05
+    ? 1.07
     : 1.0;
-  const videoBriefBonus = options?.activeMatchPrep === 'video_brief' ? 1.05 : 1.0;
+  const videoBriefBonus = options?.activeMatchPrep === 'video_brief' ? 1.08 : 1.0;
   const freshAttackDefenseBonus = options?.freshBounce ? 1.02 : 1.0;
   const freshPaceBonus = options?.freshBounce ? 1.04 : 1.0;
 
@@ -1311,13 +1496,20 @@ export function computeSquadZonePreview(
   const avgSquadStamina =
     team.reduce((sum, p) => sum + p.status.stamina, 0) / team.length;
   const stanceEnergy = getTacticalStanceEnergyProfile(tactic, avgSquadStamina);
-  const stanceAtkPacMult = 1 + stanceEnergy.attackPaceModPct / 100;
-  const stanceDefMult = 1 + stanceEnergy.defenseModPct / 100;
+  const tactScale = options?.tacticalDisplayScale ?? 1.0;
+  const scaleMult = (mult: number) => 1 + (mult - 1) * tactScale;
+  const stanceAtkPacMult = scaleMult(1 + stanceEnergy.attackPaceModPct / 100);
+  const stanceDefMult = scaleMult(1 + stanceEnergy.defenseModPct / 100);
   const formationResonance = getFormationTraitResonance(team, formation);
+  const courtMods = resolveCourtConditionModifiers(options?.courtConditionId, {
+    formation,
+    hasTrueKeeperInGoal,
+    avgSquadStamina,
+  });
 
   const attackBonus =
-    (tactic === 'Attacking' ? 1.12 : tactic === 'Counter' ? 0.92 : 1.02) *
-    formationProfile.attackMult *
+    scaleMult(tactic === 'Attacking' ? 1.12 : tactic === 'Counter' ? 0.92 : 1.0) *
+    scaleMult(formationProfile.attackMult) *
     matchup.attackMult *
     sharedZoneMult *
     warRoomBonus *
@@ -1325,10 +1517,11 @@ export function computeSquadZonePreview(
     traitAttackMult *
     eventAtkMult *
     stanceAtkPacMult *
-    formationResonance.attackMult;
+    formationResonance.attackMult *
+    courtMods.attackMult;
   const defenseBonus =
-    (tactic === 'Attacking' ? 0.89 : tactic === 'Counter' ? 1.1 : 1.02) *
-    formationProfile.defenseMult *
+    scaleMult(tactic === 'Attacking' ? 0.88 : tactic === 'Counter' ? 1.1 : 1.0) *
+    scaleMult(formationProfile.defenseMult) *
     matchup.defenseMult *
     sharedZoneMult *
     warRoomBonus *
@@ -1337,23 +1530,26 @@ export function computeSquadZonePreview(
     traitKeeperMult *
     eventDefMult *
     stanceDefMult *
-    formationResonance.defenseMult;
+    formationResonance.defenseMult *
+    courtMods.defenseMult;
   const midfieldBonus =
-    (tactic === 'Attacking' ? 1.01 : tactic === 'Counter' ? 0.91 : 1.04) *
-    formationProfile.midfieldMult *
+    scaleMult(tactic === 'Attacking' ? 1.01 : tactic === 'Counter' ? 0.91 : 1.03) *
+    scaleMult(formationProfile.midfieldMult) *
     sharedZoneMult *
     traitMidfieldMult *
     eventMidMult *
-    formationResonance.midfieldMult;
+    formationResonance.midfieldMult *
+    courtMods.midfieldMult;
   const transitionBonus =
-    (tactic === 'Counter' ? 1.1 : tactic === 'Attacking' ? 0.96 : 1.02) *
-    formationProfile.paceMult *
+    scaleMult(tactic === 'Counter' ? 1.1 : tactic === 'Attacking' ? 0.96 : 1.0) *
+    scaleMult(formationProfile.paceMult) *
     sharedZoneMult *
     freshPaceBonus *
     traitPaceMult *
     eventPacMult *
     stanceAtkPacMult *
-    formationResonance.paceMult;
+    formationResonance.paceMult *
+    courtMods.paceMult;
 
   const activeOutfieldPool = outfielders.length > 0 ? outfielders : team;
   const attackersPool = activeOutfieldPool.filter((p) => {
@@ -1455,6 +1651,8 @@ export function estimateMatchWinProbability(
     activeMatchPrep?: MatchPrepId;
     freshBounce?: boolean;
     eventMatchBonus?: EventMatchBonus | null;
+    courtConditionId?: CourtConditionId;
+    difficulty?: GameDifficulty;
   }
 ): {
   winPct: number;
@@ -1477,6 +1675,11 @@ export function estimateMatchWinProbability(
     };
   }
 
+  const diffCfg = getDifficultyConfig(options?.difficulty);
+  const scaledExpectedRating = clamp0To100(
+    Math.round(expectedOpponentRating * diffCfg.opponentScale)
+  );
+
   const zones = computeSquadZonePreview(team, formation, ourTactic, {
     unlockedFacilities: options?.unlockedFacilities,
     opponentTactic,
@@ -1484,7 +1687,8 @@ export function estimateMatchWinProbability(
     activeMatchPrep: options?.activeMatchPrep,
     freshBounce: options?.freshBounce,
     eventMatchBonus: options?.eventMatchBonus,
-    highTierDemandScale: expectedOpponentRating >= 50 ? 0.9 : 1.0,
+    courtConditionId: options?.courtConditionId,
+    highTierDemandScale: scaledExpectedRating >= 50 ? 0.9 : 1.0,
   });
 
   const matchup = opponentTactic
@@ -1499,14 +1703,29 @@ export function estimateMatchWinProbability(
     options?.opponentFormation
   );
 
-  const fallbackOppZones: OpponentZoneRatings = options?.opponentZones ?? {
-    attack: expectedOpponentRating,
-    midfield: expectedOpponentRating,
-    defense: expectedOpponentRating,
-    pace: expectedOpponentRating,
-  };
+  const rawOppZones: OpponentZoneRatings = options?.opponentZones
+    ? {
+        attack: clamp0To100(
+          Math.round(options.opponentZones.attack * diffCfg.opponentScale)
+        ),
+        midfield: clamp0To100(
+          Math.round(options.opponentZones.midfield * diffCfg.opponentScale)
+        ),
+        defense: clamp0To100(
+          Math.round(options.opponentZones.defense * diffCfg.opponentScale)
+        ),
+        pace: clamp0To100(
+          Math.round(options.opponentZones.pace * diffCfg.opponentScale)
+        ),
+      }
+    : {
+        attack: scaledExpectedRating,
+        midfield: scaledExpectedRating,
+        defense: scaledExpectedRating,
+        pace: scaledExpectedRating,
+      };
   const bossCheck = applyBossMatchPerkModifier(
-    fallbackOppZones,
+    rawOppZones,
     options?.bossPerkId,
     {
       team,
@@ -1516,25 +1735,39 @@ export function estimateMatchWinProbability(
     }
   );
   const effectiveExpectedRating = bossCheck.triggeredNote
-    ? expectedOpponentRating + 3
-    : expectedOpponentRating;
+    ? scaledExpectedRating + 3
+    : scaledExpectedRating;
+
+  const hasCounterEdge =
+    matchup.attackMult > 1.0 || formationMatchup.hasAdvantage;
+  const counterScale =
+    diffCfg.counterBonusScale > 1 && hasCounterEdge
+      ? diffCfg.counterBonusScale
+      : 1.0;
 
   const zoneAvg =
-    (zones.attack + zones.midfield + zones.defense + zones.pace) / 4;
+    ((zones.attack + zones.midfield + zones.defense + zones.pace) / 4) *
+    counterScale;
   const teamEffectiveRating = clamp0To100(
-    Math.round(zones.baseTeamRating * 0.45 + zoneAvg * 0.55)
+    Math.round(zones.baseTeamRating * 0.45 * counterScale + zoneAvg * 0.55)
   );
 
   let ratingDiff = teamEffectiveRating - effectiveExpectedRating;
   if (options?.opponentZones) {
+    const oppCourtDefMult = resolveCourtConditionModifiers(
+      options?.courtConditionId
+    ).oppDefenseMult;
     const oz = bossCheck.adjustedOppZones;
+    const effOppDef = Math.round(oz.defense * oppCourtDefMult);
+    const midGap = zones.midfield * counterScale - oz.midfield;
+    const midWeight = midGap < -5 ? 1.45 : 1.15;
     const zoneEdgeAvg =
-      (zones.attack -
-        oz.defense +
-        (zones.defense - oz.attack) +
-        (zones.midfield - oz.midfield) +
-        (zones.pace - oz.pace)) /
-      4;
+      (zones.attack * counterScale -
+        effOppDef +
+        (zones.defense * counterScale - oz.attack) +
+        midGap * midWeight +
+        (zones.pace * counterScale - oz.pace)) /
+      (3 + midWeight);
     ratingDiff = ratingDiff * 0.4 + zoneEdgeAvg * 0.6;
   }
 
@@ -1595,6 +1828,38 @@ export function calculateDiminishingStatGain(
   }
 
   return Math.max(1, Math.round(rawScaled));
+}
+
+/**
+ * Fractional (0.1-precision) stat gain helper for 3-slot/week training sessions so
+ * smaller sessions don't artificially round off-role gains up to +1 every slot.
+ */
+export function calculateSessionStatGain(
+  baseGain: number,
+  currentStat: number,
+  captainMultiplier: number,
+  roleAffinityMultiplier: number = 1.0
+): number {
+  if (baseGain <= 0 || currentStat >= 100 || roleAffinityMultiplier <= 0) {
+    return 0;
+  }
+  const clampedStat = clamp0To100(currentStat);
+  // Grassroots players starting in E/D/C catch up faster on fundamentals
+  // under focused training without inflating late-season ceilings above 46.
+  const rookieCatchupMultiplier =
+    clampedStat < 47 ? 1 + ((47 - clampedStat) / 47) * 1.55 : 1.0;
+  const rawScaled =
+    baseGain *
+    roleAffinityMultiplier *
+    (1 - clampedStat / 110) *
+    captainMultiplier *
+    rookieCatchupMultiplier;
+
+  if (roleAffinityMultiplier <= 0.15 && rawScaled < 0.2) {
+    return 0;
+  }
+
+  return Math.max(0.1, Math.round(rawScaled * 10) / 10);
 }
 
 /**
@@ -2091,18 +2356,105 @@ export function getFormationRequiredRoles(
   }
 }
 
+export const PRESET_FORMATION_ROLES: Partial<
+  Record<FormationType, Partial<Record<string, PlayerPosition>>>
+> = {
+  '1-2-2': {
+    player_01: 'FWD', // Giovanna Soares
+    player_02: 'DEF', // Nara Giannini
+    player_03: 'DEF', // Sofia Varga
+    player_04: 'FWD', // Mara Laurent
+    player_05: 'GK', // Nastya Abramovic
+  },
+  '1-1-2-1': {
+    player_01: 'MID', // Giovanna Soares (secondary MID)
+    player_02: 'MID', // Nara Giannini
+    player_03: 'DEF', // Sofia Varga
+    player_04: 'FWD', // Mara Laurent
+    player_05: 'GK', // Nastya Abramovic
+  },
+  '1-2-1-1': {
+    player_01: 'MID', // Giovanna Soares (secondary MID)
+    player_02: 'DEF', // Nara Giannini (secondary DEF)
+    player_03: 'DEF', // Sofia Varga
+    player_04: 'FWD', // Mara Laurent
+    player_05: 'GK', // Nastya Abramovic
+  },
+  '1-1-1-2': {
+    player_01: 'FWD', // Giovanna Soares
+    player_02: 'MID', // Nara Giannini
+    player_03: 'DEF', // Sofia Varga
+    player_04: 'FWD', // Mara Laurent
+    player_05: 'GK', // Nastya Abramovic
+  },
+};
+
 /**
- * Maps players onto the active formation's 5 slots:
- * 1) Locks natural-role fits first,
- * 2) Picks the best-fitting flex candidate (by role fit, then projected positional rating)
- *    for any remaining formation slot.
+ * Maps Northstar's 5-a-side squad directly to the preset roles for the active
+ * formation, falling back to optimal fit search only for synthetic rosters.
  */
 export function autoAssignPlayersToFormation(
   players: Player[],
   formation: FormationType
 ): Player[] {
   if (players.length === 0) return players;
+  const presetMap =
+    PRESET_FORMATION_ROLES[formation] ?? PRESET_FORMATION_ROLES['1-2-2']!;
+  if (players.every((p) => Boolean(presetMap[p.id]))) {
+    return players.map((p) => ({
+      ...p,
+      assignedPosition: presetMap[p.id]!,
+    }));
+  }
   const requiredSlots = getFormationRequiredRoles(formation);
+
+  if (players.length <= 6 && requiredSlots.length === players.length) {
+    let bestTotalScore = -Infinity;
+    let bestRoles: PlayerPosition[] | null = null;
+    const usedSlots = new Array<boolean>(requiredSlots.length).fill(false);
+    const currentRoles = new Array<PlayerPosition>(players.length);
+
+    const search = (playerIdx: number, accScore: number) => {
+      if (playerIdx === players.length) {
+        if (accScore > bestTotalScore) {
+          bestTotalScore = accScore;
+          bestRoles = [...currentRoles];
+        }
+        return;
+      }
+      const candidate = players[playerIdx]!;
+      const triedRoles = new Set<PlayerPosition>();
+      for (let s = 0; s < requiredSlots.length; s += 1) {
+        if (usedSlots[s]) continue;
+        const slot = requiredSlots[s]!;
+        if (triedRoles.has(slot)) continue;
+        triedRoles.add(slot);
+
+        const fit = getPlayerRoleFit(candidate, slot);
+        const projected = calculatePlayerPositionalRating({
+          ...candidate,
+          assignedPosition: slot,
+        });
+        const mismatchPenalty =
+          fit.tier === 'distant' || fit.tier === 'gk_mismatch' ? -50000 : 0;
+        const slotScore = mismatchPenalty + fit.placementMultiplier * 1000 + projected;
+
+        usedSlots[s] = true;
+        currentRoles[playerIdx] = slot;
+        search(playerIdx + 1, accScore + slotScore);
+        usedSlots[s] = false;
+      }
+    };
+
+    search(0, 0);
+    if (bestRoles) {
+      return players.map((p, idx) => ({
+        ...p,
+        assignedPosition: bestRoles![idx]!,
+      }));
+    }
+  }
+
   const remainingSlots = [...requiredSlots];
   const assignments = new Map<string, PlayerPosition>();
 
@@ -2282,7 +2634,10 @@ export function calculateEffectiveFailureChance(
   return Math.max(0, Math.min(0.9, effectiveFailureChance));
 }
 
-export function getSquadEnergySummary(players: Player[]): {
+export function getSquadEnergySummary(
+  players: Player[],
+  language: GameLanguage = 'en'
+): {
   avgStamina: number;
   minStamina: number;
   avgStress: number;
@@ -2290,12 +2645,14 @@ export function getSquadEnergySummary(players: Player[]): {
   matchModifierPct: number;
   tone: 'emerald' | 'sky' | 'amber' | 'rose';
 } {
+  const isEs = language === 'es';
+  const isJa = language === 'ja';
   if (players.length === 0) {
     return {
       avgStamina: 0,
       minStamina: 0,
       avgStress: 0,
-      matchConditionLabel: 'No Squad',
+      matchConditionLabel: isJa ? '選手不在' : isEs ? 'Sin plantel' : 'No Squad',
       matchModifierPct: 0,
       tone: 'rose',
     };
@@ -2313,7 +2670,11 @@ export function getSquadEnergySummary(players: Player[]): {
       avgStamina,
       minStamina,
       avgStress,
-      matchConditionLabel: 'Exhausted (-32% Match OVR)',
+      matchConditionLabel: isJa
+        ? '限界消耗 (試合OVR -32%)'
+        : isEs
+        ? 'Agotadas (-32% MED partido)'
+        : 'Exhausted (-32% Match OVR)',
       matchModifierPct: -32,
       tone: 'rose',
     };
@@ -2323,7 +2684,11 @@ export function getSquadEnergySummary(players: Player[]): {
       avgStamina,
       minStamina,
       avgStress,
-      matchConditionLabel: 'Fatigued (-18% Match OVR)',
+      matchConditionLabel: isJa
+        ? '疲労蓄積 (試合OVR -18%)'
+        : isEs
+        ? 'Fatigadas (-18% MED partido)'
+        : 'Fatigued (-18% Match OVR)',
       matchModifierPct: -18,
       tone: 'amber',
     };
@@ -2333,7 +2698,11 @@ export function getSquadEnergySummary(players: Player[]): {
       avgStamina,
       minStamina,
       avgStress,
-      matchConditionLabel: 'Tired (-9% Match OVR)',
+      matchConditionLabel: isJa
+        ? 'やや疲労 (試合OVR -9%)'
+        : isEs
+        ? 'Cansadas (-9% MED partido)'
+        : 'Tired (-9% Match OVR)',
       matchModifierPct: -9,
       tone: 'amber',
     };
@@ -2343,7 +2712,11 @@ export function getSquadEnergySummary(players: Player[]): {
       avgStamina,
       minStamina,
       avgStress,
-      matchConditionLabel: 'Peak Fresh Legs (+6% Match OVR)',
+      matchConditionLabel: isJa
+        ? '万全フレッシュ (試合OVR +6%)'
+        : isEs
+        ? 'Piernas frescas (+6% MED partido)'
+        : 'Peak Fresh Legs (+6% Match OVR)',
       matchModifierPct: 6,
       tone: 'emerald',
     };
@@ -2352,7 +2725,11 @@ export function getSquadEnergySummary(players: Player[]): {
     avgStamina,
     minStamina,
     avgStress,
-    matchConditionLabel: 'Match Ready (0% Penalty)',
+    matchConditionLabel: isJa
+      ? '試合可能 (ペナルティ 0%)'
+      : isEs
+      ? 'Listas para jugar (0% penalización)'
+      : 'Match Ready (0% Penalty)',
     matchModifierPct: 0,
     tone: 'sky',
   };
@@ -2373,10 +2750,10 @@ const SPOTLIGHT_BLUEPRINTS: Record<
     kind: 'legend_visit',
     badge: '🌟 Guest Pro',
     title: 'Guest Tactician Visit',
-    effectSummary: '+20% Gains • +2 Conf • -3 NRG',
+    effectSummary: '+20% Gains • +2 Conf • -2 STA',
     gainMultiplier: 1.2,
     energyCostMultiplier: 1.0,
-    extraEnergyCost: 3,
+    extraEnergyCost: 2,
     extraFailureChance: 0,
     failureChanceMultiplier: 1.0,
     bonusPrimaryStat: 0,
@@ -2406,10 +2783,10 @@ const SPOTLIGHT_BLUEPRINTS: Record<
     kind: 'trait_spark',
     badge: '⚡ Trait Spark',
     title: 'Specialist Trait Clinic',
-    effectSummary: '+1 Main Stat • +2 Pas • -4 NRG / +3% Risk',
+    effectSummary: '+1 Main Stat • +1 Pas • -2 STA / +3% Risk',
     gainMultiplier: 1.0,
     energyCostMultiplier: 1.0,
-    extraEnergyCost: 4,
+    extraEnergyCost: 2,
     extraFailureChance: 0.03,
     failureChanceMultiplier: 1.0,
     bonusPrimaryStat: 1,
@@ -2417,34 +2794,34 @@ const SPOTLIGHT_BLUEPRINTS: Record<
     bonusFans: 0,
     bonusMorale: 0,
     autoScoutWeek: false,
-    captainBonus: { passion: 2 },
+    captainBonus: { passion: 1 },
   },
   sponsor_showcase: {
     kind: 'sponsor_showcase',
     badge: '📺 Broadcast',
     title: 'Live Practice Showcase',
-    effectSummary: '+¥800 • +130 Fans • +2 Char',
+    effectSummary: '+¥500 • +10 Fans • +1 Char',
     gainMultiplier: 1.0,
     energyCostMultiplier: 1.0,
     extraEnergyCost: 0,
     extraFailureChance: 0,
     failureChanceMultiplier: 1.0,
     bonusPrimaryStat: 0,
-    bonusFunds: 800,
-    bonusFans: 130,
+    bonusFunds: 500,
+    bonusFans: 10,
     bonusMorale: 1,
     autoScoutWeek: false,
-    captainBonus: { charisma: 2 },
+    captainBonus: { charisma: 1 },
   },
   double_intensity: {
     kind: 'double_intensity',
     badge: '🔥 Double Shift',
     title: 'Rainbow Double-Shift Surge',
-    effectSummary: '+32% Gains • +10% Risk • -8 NRG',
+    effectSummary: '+32% Gains • +8% Risk • -4 STA',
     gainMultiplier: 1.32,
     energyCostMultiplier: 1.0,
-    extraEnergyCost: 8,
-    extraFailureChance: 0.1,
+    extraEnergyCost: 4,
+    extraFailureChance: 0.08,
     failureChanceMultiplier: 1.0,
     bonusPrimaryStat: 0,
     bonusFunds: 0,
@@ -2472,7 +2849,7 @@ const SPOTLIGHT_BLUEPRINTS: Record<
     kind: 'miracle_spa',
     badge: '🫧 Miracle Spa',
     title: 'Pro Hydrotherapy Retreat',
-    effectSummary: '+9 Recovery NRG • +3 Morale • +1 Char',
+    effectSummary: '+6 Recovery STA • +2 Morale • +1 Char',
     gainMultiplier: 1.0,
     energyCostMultiplier: 1.0,
     extraEnergyCost: 0,
@@ -2480,8 +2857,8 @@ const SPOTLIGHT_BLUEPRINTS: Record<
     failureChanceMultiplier: 0.0,
     bonusPrimaryStat: 0,
     bonusFunds: 0,
-    bonusFans: 30,
-    bonusMorale: 3,
+    bonusFans: 5,
+    bonusMorale: 2,
     autoScoutWeek: false,
     captainBonus: { charisma: 1 },
   },
@@ -2543,11 +2920,13 @@ export function calculateCampFailureChance(
   players: Player[],
   camp: SquadCampDefinition,
   unlockedFacilities: FacilityId[] = [],
-  spotlight?: WeeklyCampSpotlight | null
+  spotlight?: WeeklyCampSpotlight | null,
+  difficulty: GameDifficulty = 'tactical'
 ): number {
   if (camp.id === 'camp_recovery' || camp.baseFailureRate <= 0) {
     return 0;
   }
+  const diffCfg = getDifficultyConfig(difficulty);
   const captain = players.find((p) => p.isCaptain) ?? players[0];
   const captainCharisma = clamp0To100(captain?.captainStats?.charisma ?? 0);
   const avgStamina =
@@ -2555,22 +2934,24 @@ export function calculateCampFailureChance(
       ? players.reduce((s, p) => s + p.status.stamina, 0) / players.length
       : 50;
   const hasRehabCenter = unlockedFacilities.includes('medical_rehab_center');
-  const raw = calculateEffectiveFailureChance(
-    camp.baseFailureRate,
-    avgStamina,
-    captainCharisma
-  );
+  const raw =
+    calculateEffectiveFailureChance(
+      camp.baseFailureRate,
+      avgStamina,
+      captainCharisma
+    ) * diffCfg.slumpChanceMult;
   const spotMult = spotlight?.failureChanceMultiplier ?? 1.0;
   const spotExtra = spotlight?.extraFailureChance ?? 0;
+  const floor = difficulty === 'story' ? 0.01 : 0.02;
   return Math.max(
-    0.02,
+    floor,
     Math.min(0.85, raw * (hasRehabCenter ? 0.75 : 1.0) * spotMult + spotExtra)
   );
 }
 
 /**
- * Processes 1 Fixed-5 Squad Camp Week (Training Camp OR Full Squad Recovery Week).
- * Removes hidden rest padding so Energy & Risk directly reward planning Recovery Weeks.
+ * Processes 1 Squad Training Slot (3 mandatory slots per week: Training Drill OR Squad Recovery).
+ * Removes hidden rest padding so Energy & Risk directly reward planning Recovery sessions.
  */
 export function processSquadCampWeek(
   players: Player[],
@@ -2580,6 +2961,9 @@ export function processSquadCampWeek(
     unlockedFacilities?: FacilityId[];
     spotlight?: WeeklyCampSpotlight | null;
     seenEventIds?: string[];
+    captainEventChance?: number;
+    repeatCountThisWeek?: number;
+    difficulty?: GameDifficulty;
   }
 ): {
   updatedPlayers: Player[];
@@ -2588,10 +2972,12 @@ export function processSquadCampWeek(
   campOutcome: 'recovery' | 'breakthrough' | 'success' | 'slump';
   playerReports: WeeklyPlayerGainReport[];
 } {
+  const diffCfg = getDifficultyConfig(options?.difficulty);
   const unlockedFacilities = options?.unlockedFacilities ?? [];
   const spotlight =
     options?.spotlight?.campId === camp.id ? options.spotlight : null;
   const seenEventIds = options?.seenEventIds ?? [];
+  const eventRollChance = options?.captainEventChance ?? 0.26;
   const hasRehabCenter = unlockedFacilities.includes('medical_rehab_center');
   const hasTacticalSuite = unlockedFacilities.includes(
     'tactical_analysis_suite'
@@ -2609,19 +2995,19 @@ export function processSquadCampWeek(
       Math.round(p.status.stamina * 0.55 + (100 - p.status.stress) * 0.45)
     );
 
-  // 1. RECOVERY CAMP
+  // 1. RECOVERY SESSION
   if (camp.id === 'camp_recovery') {
     const isSpaSpotlight = spotlight?.kind === 'miracle_spa';
     const staminaGain =
       Math.abs(camp.energyCost) +
-      (hasRehabCenter ? 8 : 0) +
-      (isSpaSpotlight ? 9 : 0);
+      (hasRehabCenter ? 4 : 0) +
+      (isSpaSpotlight ? 6 : 0);
     const stressDrop =
       Math.abs(camp.stressDelta) +
-      (hasRehabCenter ? 8 : 0) +
-      (isSpaSpotlight ? 6 : 0);
+      (hasRehabCenter ? 4 : 0) +
+      (isSpaSpotlight ? 4 : 0);
     const injuryHealAmount = hasRehabCenter ? 2 : 1;
-    const moraleGain = 8 + (spotlight?.bonusMorale ?? 0);
+    const moraleGain = 5 + (spotlight?.bonusMorale ?? 0);
     const fansPerPlayer =
       spotlight && spotlight.bonusFans > 0 && players.length > 0
         ? Math.floor(spotlight.bonusFans / players.length)
@@ -2662,7 +3048,7 @@ export function processSquadCampWeek(
         fanbase: p.fanbase + fansPerPlayer,
         captainStats: nextCaptainStats,
         status: nextStatus,
-        form: clamp0To100(p.form + 8),
+        form: clamp0To100(p.form + 5),
         isBurnedOut: p.isBurnedOut ? !recoveredBurnout : false,
         injuryWeeksRemaining: nextInjury,
         injuryReason: nextInjury > 0 ? p.injuryReason : undefined,
@@ -2675,7 +3061,7 @@ export function processSquadCampWeek(
       const gains: string[] = [
         `+${staminaGain} STA`,
         `-${stressDrop} STR`,
-        '+8 Form',
+        '+5 Form',
         '⚡ Fresh Bounce',
       ];
       if (isSpaSpotlight) gains.push('🫧 Spa');
@@ -2699,11 +3085,11 @@ export function processSquadCampWeek(
 
     if (spotlight) {
       summaryLogs.push(
-        `[${spotlight.badge.toUpperCase()}] ${spotlight.title} triggered on Recovery Week (${spotlight.effectSummary})!`
+        `[${spotlight.badge.toUpperCase()}] ${spotlight.title} triggered on Recovery (${spotlight.effectSummary})!`
       );
     }
     summaryLogs.push(
-      `[RECOVERY WEEK] Full Squad Recovery completed! +${staminaGain} Energy, -${stressDrop} Stress, +8 Form & ⚡ Fresh Bounce armed for Sunday (+4% Pace, +2% ATK/DEF).`
+      `[RECOVERY SESSION] Squad Recovery completed! +${staminaGain} Energy, -${stressDrop} Stress, +5 Form & ⚡ Fresh Bounce armed for Sunday (+4% Pace, +2% ATK/DEF).`
     );
 
     return {
@@ -2711,7 +3097,7 @@ export function processSquadCampWeek(
       summaryLogs,
       triggeredCaptainEvent: rollWeeklyCaptainEvent(
         rng,
-        0.65,
+        eventRollChance,
         CAPTAIN_EVENTS_POOL,
         seenEventIds
       ),
@@ -2720,22 +3106,30 @@ export function processSquadCampWeek(
     };
   }
 
-  // 2. TRAINING CAMP — Check Uma-style Failure / Slump Risk
-  const failChance = calculateCampFailureChance(
-    players,
-    camp,
-    unlockedFacilities,
-    spotlight
+  // 2. TRAINING SESSION — Check Uma-style Failure / Slump Risk (+ same-camp repetition fatigue)
+  const repeatCount = Math.max(0, options?.repeatCountThisWeek ?? 0);
+  const repeatFailExtra = repeatCount > 0 ? repeatCount * 0.08 : 0;
+  const repeatGainMult =
+    repeatCount >= 2 ? 0.45 : repeatCount === 1 ? 0.65 : 1.0;
+  const failChance = Math.min(
+    0.85,
+    calculateCampFailureChance(
+      players,
+      camp,
+      unlockedFacilities,
+      spotlight,
+      options?.difficulty
+    ) + repeatFailExtra
   );
   const isCampFailed = rng() < failChance;
 
   if (isCampFailed) {
-    const injuryRisk = hasRehabCenter ? 0.16 : 0.36;
+    const injuryRisk = hasRehabCenter ? 0.14 : 0.32;
     const updatedPlayers = players.map((p) => {
       const beforeEnergy = getPlayerEnergy(p);
       const nextStamina = clamp0To100(p.status.stamina - camp.energyCost);
-      const nextStress = clamp0To100(p.status.stress + camp.stressDelta + 10);
-      const nextMorale = clamp0To100(p.status.morale - 7);
+      const nextStress = clamp0To100(p.status.stress + camp.stressDelta + 8);
+      const nextMorale = clamp0To100(p.status.morale - 5);
       const nextStatus: PlayerStatus = {
         stamina: nextStamina,
         stress: nextStress,
@@ -2759,8 +3153,9 @@ export function processSquadCampWeek(
       let nextInjuryReason = p.injuryReason;
       let newInjuryText: string | undefined;
       if (
+        diffCfg.injuryEnabled &&
         nextInjury === 0 &&
-        (p.status.stamina < 32 || nextStamina < 22) &&
+        (p.status.stamina < 45 || nextStamina < 32) &&
         rng() < injuryRisk
       ) {
         nextInjury = 1;
@@ -2774,7 +3169,7 @@ export function processSquadCampWeek(
       const nextPlayer: Player = {
         ...penalized,
         status: nextStatus,
-        form: clamp0To100(p.form - 5),
+        form: clamp0To100(p.form - 4),
         isBurnedOut: hitBurnout || p.isBurnedOut,
         injuryWeeksRemaining: nextInjury,
         injuryReason: nextInjuryReason,
@@ -2786,7 +3181,7 @@ export function processSquadCampWeek(
       playerReports.push({
         playerId: p.id,
         playerName: p.name,
-        statGains: ['-1 Primary Stat', '+10 Extra Stress'],
+        statGains: ['-1 Primary Stat', '+8 Extra Stress'],
         energyDelta: getPlayerEnergy(nextPlayer) - beforeEnergy,
         newTraits: [],
         injuredReason: newInjuryText,
@@ -2796,7 +3191,7 @@ export function processSquadCampWeek(
     });
 
     summaryLogs.push(
-      `[TRAINING SLUMP (${Math.round(failChance * 100)}% Risk)] Exhausted legs caused a breakdown during ${camp.title}! (-1 Primary Stat, +10 Extra Stress, +0 Gains). Schedule a Recovery Week!`
+      `[TRAINING SLUMP (${Math.round(failChance * 100)}% Risk)] Exhausted legs caused a breakdown during ${camp.title}! (-1 Primary Stat, +8 Extra Stress, +0 Gains). Schedule a Recovery Session!`
     );
 
     return {
@@ -2804,7 +3199,7 @@ export function processSquadCampWeek(
       summaryLogs,
       triggeredCaptainEvent: rollWeeklyCaptainEvent(
         rng,
-        0.65,
+        eventRollChance,
         CAPTAIN_EVENTS_POOL,
         seenEventIds
       ),
@@ -2835,10 +3230,10 @@ export function processSquadCampWeek(
     const capStressFactor = isTeammate ? captainBuffs.stressGainFactor : 1.0;
 
     const staminaLoss = Math.max(
-      4,
+      3,
       Math.round(camp.energyCost * capStamFactor * spotlightEnergyMult) +
         spotlightExtraEnergy -
-        (hasRehabCenter ? 3 : 0)
+        (hasRehabCenter ? 2 : 0)
     );
     const stressGain = Math.max(
       2,
@@ -2851,13 +3246,19 @@ export function processSquadCampWeek(
       stamina: nextStamina,
       stress: nextStress,
       morale: clamp0To100(
-        p.status.morale + (isBreakthrough ? 4 : 1) + spotlightMorale
+        p.status.morale + (isBreakthrough ? 3 : 1) + spotlightMorale
       ),
     };
     const hitBurnout = nextStress >= 100;
 
     const variance = 0.88 + rng() * 0.24;
-    const baseGain = 3.0 * breakthroughMult * spotlightGainMult * variance;
+    const baseGain =
+      1.28 *
+      breakthroughMult *
+      spotlightGainMult *
+      repeatGainMult *
+      diffCfg.statGainMult *
+      variance;
 
     const rolePreview = getCampRolePreview(camp.id, p.position);
     let facMult = 1.0 + (hasSportsScienceLab ? 0.1 : 0);
@@ -2869,15 +3270,15 @@ export function processSquadCampWeek(
     } else if (camp.id === 'camp_possession_gk') {
       if (hasTacticalSuite) facMult += 0.15;
     } else if (camp.id === 'camp_scrimmage') {
-      if (hasPitch2) facMult += 0.1;
+      facMult += 0.12 + (hasPitch2 ? 0.12 : 0);
     }
 
     let nextCaptainStats = p.captainStats;
     if (p.isCaptain && p.captainStats) {
-      let addConf = camp.id === 'camp_attack' || camp.id === 'camp_scrimmage' ? 3 : 0;
-      let addPas = camp.id === 'camp_defense' || camp.id === 'camp_scrimmage' ? 3 : 0;
+      let addConf = camp.id === 'camp_attack' ? 2 : camp.id === 'camp_scrimmage' ? 2 : 0;
+      let addPas = camp.id === 'camp_defense' ? 2 : camp.id === 'camp_scrimmage' ? 2 : 0;
       let addCha =
-        camp.id === 'camp_possession_gk' ? 3 : camp.id === 'camp_scrimmage' ? 2 : 0;
+        camp.id === 'camp_possession_gk' ? 2 : camp.id === 'camp_scrimmage' ? 2 : 0;
       if (spotlight?.captainBonus) {
         addConf += spotlight.captainBonus.confidence ?? 0;
         addPas += spotlight.captainBonus.passion ?? 0;
@@ -2898,7 +3299,7 @@ export function processSquadCampWeek(
           : (['reflexes', 'handling'] as GoalkeeperAttributeKey[]);
       const gainLogs: string[] = [];
       for (const k of keysToBoost) {
-        const gain = calculateDiminishingStatGain(
+        const gain = calculateSessionStatGain(
           baseGain * facMult * (keysToBoost.length >= 3 ? 0.65 : 0.9),
           gkAttrs[k],
           capStatMult,
@@ -2915,7 +3316,7 @@ export function processSquadCampWeek(
         attributes: gkAttrs,
         captainStats: nextCaptainStats,
         status: nextStatus,
-        form: clamp0To100(p.form + (isBreakthrough ? 4 : 1)),
+        form: clamp0To100(p.form + (isBreakthrough ? 2 : 1)),
         isBurnedOut: hitBurnout || p.isBurnedOut,
         currentMood: hitBurnout
           ? ('burnout' as const)
@@ -2927,7 +3328,7 @@ export function processSquadCampWeek(
         if (spark.boostedLabel) gainLogs.push(`⚡ ${spark.boostedLabel}`);
       }
       summaryLogs.push(
-        `[${isBreakthrough ? 'BREAKTHROUGH' : 'CAMP'}] ${p.name} (GK • ${rolePreview.campMultiplier}x): ${gainLogs.join(', ') || '+0'} | Energy ${nextStamina}%`
+        `[${isBreakthrough ? 'BREAKTHROUGH' : 'DRILL'}] ${p.name} (GK • ${rolePreview.campMultiplier}x): ${gainLogs.join(', ') || '+0'} | Energy ${nextStamina}%`
       );
       const { updatedPlayer, newlyUnlocked } = evaluatePlayerTraits(candidate);
       if (newlyUnlocked.length > 0) {
@@ -2953,7 +3354,7 @@ export function processSquadCampWeek(
 
     const gainLogs: string[] = [];
     for (const k of targetKeys) {
-      const gain = calculateDiminishingStatGain(
+      const gain = calculateSessionStatGain(
         baseGain * facMult * (targetKeys.length >= 3 ? 0.65 : 0.9),
         attrs[k],
         capStatMult,
@@ -2965,13 +3366,14 @@ export function processSquadCampWeek(
       }
     }
 
+    const scrimmageFormBonus = camp.id === 'camp_scrimmage' ? 2 : 0;
     let candidate: Player = {
       ...p,
       fanbase: p.fanbase + spotlightFansPerPlayer,
       attributes: attrs,
       captainStats: nextCaptainStats,
       status: nextStatus,
-      form: clamp0To100(p.form + (isBreakthrough ? 4 : 1)),
+      form: clamp0To100(p.form + (isBreakthrough ? 2 : 1) + scrimmageFormBonus),
       isBurnedOut: hitBurnout || p.isBurnedOut,
       currentMood: hitBurnout
         ? ('burnout' as const)
@@ -2984,7 +3386,7 @@ export function processSquadCampWeek(
     }
 
     summaryLogs.push(
-      `[${isBreakthrough ? 'BREAKTHROUGH' : 'CAMP'}] ${p.name} (${p.position} • ${rolePreview.campMultiplier}x): ${gainLogs.join(', ') || '+0'} | Energy ${nextStamina}%`
+      `[${isBreakthrough ? 'BREAKTHROUGH' : 'DRILL'}] ${p.name} (${p.position} • ${rolePreview.campMultiplier}x): ${gainLogs.join(', ') || '+0'} | Energy ${nextStamina}%`
     );
 
     const { updatedPlayer, newlyUnlocked } = evaluatePlayerTraits(candidate);
@@ -3011,7 +3413,7 @@ export function processSquadCampWeek(
 
   if (isBreakthrough) {
     summaryLogs.unshift(
-      `✨ [BREAKTHROUGH CAMP!] The squad clicked in ${camp.title} (+35% bonus gains)!`
+      `✨ [BREAKTHROUGH SESSION!] The squad clicked in ${camp.title} (+35% bonus gains)!`
     );
   }
 
@@ -3020,7 +3422,7 @@ export function processSquadCampWeek(
     summaryLogs,
     triggeredCaptainEvent: rollWeeklyCaptainEvent(
       rng,
-      0.65,
+      eventRollChance,
       CAPTAIN_EVENTS_POOL,
       seenEventIds
     ),
@@ -3897,29 +4299,29 @@ export function getTacticalMatchupMultiplier(
   }
   if (ourTactic === 'Attacking' && opponentTactic === 'Balanced') {
     return {
-      attackMult: 1.06,
-      defenseMult: 1.02,
-      label: 'Tactical Edge: Attacking Overwhelms Balanced (+6%)',
+      attackMult: 1.09,
+      defenseMult: 1.05,
+      label: 'Tactical Edge: Attacking Overwhelms Balanced (+9%)',
     };
   }
   if (ourTactic === 'Counter' && opponentTactic === 'Attacking') {
     return {
-      attackMult: 1.07,
-      defenseMult: 1.04,
-      label: 'Tactical Edge: Counter Punishes High Line (+7%)',
+      attackMult: 1.1,
+      defenseMult: 1.06,
+      label: 'Tactical Edge: Counter Punishes High Line (+10%)',
     };
   }
   if (ourTactic === 'Balanced' && opponentTactic === 'Counter') {
     return {
-      attackMult: 1.05,
-      defenseMult: 1.05,
-      label: 'Tactical Edge: Balanced Starves Counter Space (+5%)',
+      attackMult: 1.09,
+      defenseMult: 1.07,
+      label: 'Tactical Edge: Balanced Starves Counter Space (+9%)',
     };
   }
   return {
-    attackMult: 0.96,
-    defenseMult: 0.96,
-    label: `Tactical Disadvantage (${ourTactic} vs ${opponentTactic} -4%)`,
+    attackMult: 0.91,
+    defenseMult: 0.91,
+    label: `Tactical Disadvantage (${ourTactic} vs ${opponentTactic} -9%)`,
   };
 }
 
@@ -3961,9 +4363,9 @@ export function getTacticalStanceEnergyProfile(
       attackPaceModPct: isFresh ? 4 : isTired ? -6 : 0,
       defenseModPct: isTired ? -6 : 0,
       conditionNote: isFresh
-        ? '🔥 Fresh Press (+4% ATK/PAC)'
+        ? '🔥 Fresh Press'
         : isTired
-        ? '⚠️ Heavy Legs (-6% Press)'
+        ? '⚠️ Heavy Legs'
         : 'High Drain',
       conditionTone: isFresh ? 'emerald' : isTired ? 'rose' : 'amber',
     };
@@ -3984,7 +4386,7 @@ export function getTacticalStanceEnergyProfile(
       attackPaceModPct: isTired ? 2 : 0,
       defenseModPct: isTired ? 4 : 0,
       conditionNote: isTired
-        ? '🛡️ Low-Block Save (+4% DEF)'
+        ? '🛡️ Low-Block Save'
         : 'Saves ⚡ Energy',
       conditionTone: 'emerald',
     };
@@ -4022,58 +4424,58 @@ const FORMATION_COUNTER_TABLE: Partial<
 > = {
   '1-1-2-1': {
     '1-2-2': {
-      mult: 1.07,
-      reason: 'Diamond 1-1-2-1 overruns 1-2-2 Box midfield (+7%)',
+      mult: 1.09,
+      reason: 'Diamond overruns the Box midfield',
     },
     '1-2-1-1': {
-      mult: 0.95,
-      reason: 'Pyramid 1-2-1-1 screens 1-1-2-1 solo striker (-5%)',
+      mult: 0.93,
+      reason: 'Pyramid screens our solo striker',
     },
     '1-1-1-2': {
-      mult: 0.96,
-      reason: 'High-press twin FWDs isolate 1-1-2-1 backline (-4%)',
+      mult: 0.94,
+      reason: 'Twin strikers isolate our lone defender',
     },
   },
   '1-2-1-1': {
     '1-1-2-1': {
-      mult: 1.07,
-      reason: 'Pyramid twin DEFs absorb 1-1-2-1 Diamond (+7%)',
+      mult: 1.09,
+      reason: 'Twin defenders absorb the Diamond',
     },
     '1-1-1-2': {
-      mult: 1.06,
-      reason: 'Pyramid double pivot absorbs 1-1-1-2 twin press (+6%)',
+      mult: 1.08,
+      reason: 'Pyramid backline absorbs twin strikers',
     },
     '1-2-2': {
-      mult: 0.95,
-      reason: 'Box wide strikers stretch 1-2-1-1 single pivot (-5%)',
+      mult: 0.93,
+      reason: 'Box wide strikers stretch our single link',
     },
   },
   '1-2-2': {
     '1-2-1-1': {
-      mult: 1.07,
-      reason: 'Box twin strikers stretch 1-2-1-1 Pyramid (+7%)',
+      mult: 1.09,
+      reason: 'Box twin strikers stretch the Pyramid',
     },
     '1-1-2-1': {
-      mult: 0.95,
-      reason: 'Diamond midfield overloads 1-2-2 Box (-5%)',
+      mult: 0.93,
+      reason: 'Diamond midfield overloads our Box',
     },
     '1-1-1-2': {
-      mult: 0.95,
-      reason: 'High-press 1-1-1-2 pins 1-2-2 defenders (-5%)',
+      mult: 0.93,
+      reason: 'Twin strikers pin our defenders deep',
     },
   },
   '1-1-1-2': {
     '1-2-2': {
-      mult: 1.06,
-      reason: 'High-press 1-1-1-2 pins 1-2-2 defenders deep (+6%)',
+      mult: 1.08,
+      reason: 'Twin strikers pin Box defenders deep',
     },
     '1-1-2-1': {
-      mult: 1.05,
-      reason: 'High-press twin FWDs isolate 1-1-2-1 solo DEF (+5%)',
+      mult: 1.07,
+      reason: 'Twin strikers isolate their lone defender',
     },
     '1-2-1-1': {
-      mult: 0.95,
-      reason: 'Pyramid twin DEFs stonewall 1-1-1-2 forwards (-5%)',
+      mult: 0.93,
+      reason: 'Pyramid twin defenders stonewall our forwards',
     },
   },
 };
@@ -4122,10 +4524,13 @@ export function applyBossMatchPerkModifier(
   adjustedOppZones: OpponentZoneRatings;
   triggeredNote: string | null;
 } {
-  if (!bossPerkId) {
+  if (!bossPerkId || context.activeMatchPrep === 'video_brief') {
     return { adjustedOppZones: oppZones, triggeredNote: null };
   }
   if (bossPerkId === 'apex_blitz') {
+    if (context.activeMatchPrep === 'cryo_gel') {
+      return { adjustedOppZones: oppZones, triggeredNote: null };
+    }
     const avgStam =
       context.team.length > 0
         ? context.team.reduce((s, p) => s + p.status.stamina, 0) /
@@ -4139,14 +4544,13 @@ export function applyBossMatchPerkModifier(
           pace: clamp0To100(Math.round(oppZones.pace * 1.06)),
         },
         triggeredNote:
-          'Apex Stamina Blitz triggered! Low squad stamina (<55%) let Apex United surge (+6% Opp Attack & Pace).',
+          'Bastione Stamina Blitz triggered! Low squad stamina (<55%) let Accademia Bastione surge (+6% Opp Attack & Pace).',
       };
     }
   }
   if (bossPerkId === 'vanguard_vice') {
     const hasPrepCoverage =
-      context.unlockedFacilities?.includes('tactical_analysis_suite') ||
-      context.activeMatchPrep === 'video_brief';
+      context.unlockedFacilities?.includes('tactical_analysis_suite');
     if (context.tactic === 'Balanced' && !hasPrepCoverage) {
       return {
         adjustedOppZones: {
@@ -4154,7 +4558,7 @@ export function applyBossMatchPerkModifier(
           midfield: clamp0To100(Math.round(oppZones.midfield * 1.06)),
         },
         triggeredNote:
-          'Vanguard Tactical Vice triggered! Balanced without Tactical Suite/Video Brief ceded +6% Opp Midfield.',
+          'Clairmont Tactical Vice triggered! Balanced without Tactical Suite/Video Brief ceded +6% Opp Midfield.',
       };
     }
   }
@@ -4166,7 +4570,7 @@ export function applyBossMatchPerkModifier(
         pace: clamp0To100(Math.round(oppZones.pace * 1.08)),
       },
       triggeredNote:
-        'Cobra Counter Trap triggered! Attacking walked into Real Crown counters (+8% Opp Attack & Pace).',
+        'Cobra Counter Trap triggered! Attacking walked into Kronstadt counters (+8% Opp Attack & Pace).',
     };
   }
   return { adjustedOppZones: oppZones, triggeredNote: null };
@@ -4221,15 +4625,25 @@ function evaluatePhaseMatchup(
     activeMatchPrep?: MatchPrepId;
     freshBounce?: boolean;
     eventMatchBonus?: EventMatchBonus | null;
+    courtConditionId?: CourtConditionId;
   }
 ) {
+  const courtOppMult = resolveCourtConditionModifiers(options?.courtConditionId).oppDefenseMult;
   const bossPerk = applyBossMatchPerkModifier(oppZones, options?.bossPerkId, {
     team,
     tactic,
     unlockedFacilities: options?.unlockedFacilities,
     activeMatchPrep: options?.activeMatchPrep,
   });
-  const effectiveOppZones = bossPerk.adjustedOppZones;
+  const effectiveOppZones: OpponentZoneRatings =
+    courtOppMult !== 1
+      ? {
+          ...bossPerk.adjustedOppZones,
+          defense: clamp0To100(
+            Math.round(bossPerk.adjustedOppZones.defense * courtOppMult)
+          ),
+        }
+      : bossPerk.adjustedOppZones;
   const oppOverall = Math.round(
     (effectiveOppZones.attack +
       effectiveOppZones.midfield +
@@ -4244,6 +4658,7 @@ function evaluatePhaseMatchup(
     activeMatchPrep: options?.activeMatchPrep,
     freshBounce: options?.freshBounce,
     eventMatchBonus: options?.eventMatchBonus,
+    courtConditionId: options?.courtConditionId,
     highTierDemandScale: oppOverall >= 50 ? 0.9 : 1.0,
   });
 
@@ -4321,16 +4736,22 @@ function evaluatePhaseMatchup(
 
   const attackDiff = compositeAttack - oppDefenseWall;
   const defenseDiff = oppAttackThreat - compositeDefense;
+  const midfieldDeficit = effectiveOppZones.midfield - midfieldRating;
+  const weakLinkDefExposure =
+    defenseDiff >= 8 ? (defenseDiff - 7) * 0.045 : 0;
+  const weakLinkMidExposure =
+    midfieldDeficit >= 8 ? (midfieldDeficit - 7) * 0.03 : 0;
 
   const lambdaFor = Math.max(
-    0.6,
-    Math.min(6.5, 2.85 * Math.exp(attackDiff / 16))
+    0.55,
+    Math.min(6.5, 2.75 * Math.exp(attackDiff / 16) - weakLinkMidExposure)
   );
   const lambdaAgainst = Math.max(
     0.45,
     Math.min(
       6.8,
-      2.45 * Math.exp(defenseDiff / 16) +
+      2.5 * Math.exp(defenseDiff / 16) +
+        weakLinkDefExposure +
         (basePreview.hasTrueKeeperInGoal ? 0 : 1.8)
     )
   );
@@ -4567,15 +4988,15 @@ function finalizeMatchOutcomeMetrics(params: {
 
   const difficultyMult = 0.7 + (scaledOpponentRating / 100) * 1.3;
   const fundsEarned = Math.round(
-    (pointsEarned === 3 ? 7100 : pointsEarned === 1 ? 3600 : 1600) *
+    (pointsEarned === 3 ? 7000 : pointsEarned === 1 ? 3300 : 1400) *
       difficultyMult
   );
   const fansGained = Math.round(
     (pointsEarned === 3
-      ? 1100 + goalsFor * 250
+      ? 110 + goalsFor * 25
       : pointsEarned === 1
-      ? 450 + goalsFor * 120
-      : 120) * difficultyMult
+      ? 45 + goalsFor * 12
+      : 12) * difficultyMult
   );
   const reputationDelta =
     pointsEarned === 3
@@ -4613,20 +5034,26 @@ export function simulateMatch(
     activeMatchPrep?: MatchPrepId;
     freshBounce?: boolean;
     eventMatchBonus?: EventMatchBonus | null;
+    courtConditionId?: CourtConditionId;
     opponentZones?: OpponentZoneRatings;
     unlockedFacilities?: FacilityId[];
     disableWeekScaling?: boolean;
     isKnockoutFinale?: boolean;
+    difficulty?: GameDifficulty;
     rng?: () => number;
   }
 ): MatchResult {
   const rng = options?.rng ?? Math.random;
   const currentWeek = options?.week ?? 1;
   const formation: FormationType = options?.formation ?? '1-2-2';
+  const diffCfg = getDifficultyConfig(options?.difficulty);
 
-  const scaledOpponentRating = options?.disableWeekScaling
+  const rawScaledOpponentRating = options?.disableWeekScaling
     ? clamp0To100(baseDifficulty)
     : calculateScaledOpponentRating(baseDifficulty, currentWeek, rng);
+  const scaledOpponentRating = clamp0To100(
+    Math.round(rawScaledOpponentRating * diffCfg.opponentScale)
+  );
   const scaledZones = resolveScaledOpponentZones(
     scaledOpponentRating,
     baseDifficulty,
@@ -4680,6 +5107,13 @@ export function simulateMatch(
     'Balanced';
 
   const matchVariance = getLiveCrowdVariance(rng);
+  const phaseMultiplier = computeDifficultyCounterScale(
+    options?.difficulty,
+    tactic,
+    opponentTactic,
+    formation,
+    options?.opponentFormation
+  );
   const phase = evaluatePhaseMatchup(
     team,
     formation,
@@ -4690,11 +5124,13 @@ export function simulateMatch(
     rng,
     {
       unlockedFacilities: options?.unlockedFacilities,
+      phaseMultiplier,
       opponentFormation: options?.opponentFormation,
       bossPerkId: options?.bossPerkId,
       activeMatchPrep: options?.activeMatchPrep,
       freshBounce: options?.freshBounce,
       eventMatchBonus: options?.eventMatchBonus,
+      courtConditionId: options?.courtConditionId,
     }
   );
 
@@ -4862,6 +5298,7 @@ export function simulateMatch(
     score: finalScore,
     crowdReaction,
     statChecks,
+    courtCondition: options?.courtConditionId,
     logMessages,
     penaltyShootout,
     rewards: {
@@ -4892,18 +5329,24 @@ export function simulateFirstHalf(
     activeMatchPrep?: MatchPrepId;
     freshBounce?: boolean;
     eventMatchBonus?: EventMatchBonus | null;
+    courtConditionId?: CourtConditionId;
     opponentZones?: OpponentZoneRatings;
     unlockedFacilities?: FacilityId[];
     disableWeekScaling?: boolean;
+    difficulty?: GameDifficulty;
     rng?: () => number;
   }
 ): HalftimeMatchState {
   const rng = options?.rng ?? Math.random;
   const currentWeek = options?.week ?? 1;
   const formation: FormationType = options?.formation ?? '1-2-2';
-  const scaledOpponentRating = options?.disableWeekScaling
+  const diffCfg = getDifficultyConfig(options?.difficulty);
+  const rawScaledOpponentRating = options?.disableWeekScaling
     ? clamp0To100(baseDifficulty + (-2 + rng() * 4))
     : calculateScaledOpponentRating(baseDifficulty, currentWeek, rng);
+  const scaledOpponentRating = clamp0To100(
+    Math.round(rawScaledOpponentRating * diffCfg.opponentScale)
+  );
   const scaledOpponentZones = resolveScaledOpponentZones(
     scaledOpponentRating,
     baseDifficulty,
@@ -4922,6 +5365,14 @@ export function simulateFirstHalf(
     'Balanced';
 
   const matchVariance = getLiveCrowdVariance(rng);
+  const phaseMultiplier = computeDifficultyCounterScale(
+    options?.difficulty,
+    tactic,
+    opponentTactic,
+    formation,
+    options?.opponentFormation
+  );
+
   const firstHalfPhase = evaluatePhaseMatchup(
     team,
     formation,
@@ -4932,11 +5383,13 @@ export function simulateFirstHalf(
     rng,
     {
       unlockedFacilities: options?.unlockedFacilities,
+      phaseMultiplier,
       opponentFormation: options?.opponentFormation,
       bossPerkId: options?.bossPerkId,
       activeMatchPrep: options?.activeMatchPrep,
       freshBounce: options?.freshBounce,
       eventMatchBonus: options?.eventMatchBonus,
+      courtConditionId: options?.courtConditionId,
     }
   );
 
@@ -5089,6 +5542,7 @@ export function simulateFirstHalf(
 
   return {
     week: currentWeek,
+    difficulty: diffCfg.difficulty,
     eventName,
     baseDifficulty,
     scaledOpponentRating,
@@ -5097,6 +5551,7 @@ export function simulateFirstHalf(
     opponentTactic,
     opponentFormation: options?.opponentFormation,
     bossPerkId: options?.bossPerkId,
+    courtConditionId: options?.courtConditionId,
     activeMatchPrep: options?.activeMatchPrep,
     freshBounce: options?.freshBounce,
     eventMatchBonus: options?.eventMatchBonus ?? undefined,
@@ -5157,7 +5612,15 @@ export function resolveSecondHalf(
       : baseZones;
 
   const rallyInfo = getCaptainRallyBoostMultiplier(team);
-  const phaseMultiplier = decision.captainRally ? rallyInfo.multiplier : 1.0;
+  const counterScale2 = computeDifficultyCounterScale(
+    halftime.difficulty,
+    decision.tactic,
+    halftime.opponentTactic,
+    decision.formation,
+    halftime.opponentFormation
+  );
+  const phaseMultiplier =
+    (decision.captainRally ? rallyInfo.multiplier : 1.0) * counterScale2;
 
   const secondHalfPhase = evaluatePhaseMatchup(
     team,
@@ -5175,6 +5638,7 @@ export function resolveSecondHalf(
       activeMatchPrep: halftime.activeMatchPrep,
       freshBounce: halftime.freshBounce,
       eventMatchBonus: halftime.eventMatchBonus,
+      courtConditionId: halftime.courtConditionId,
     }
   );
 
@@ -5210,7 +5674,7 @@ export function resolveSecondHalf(
     ratingDiffForScore: secondHalfPhase.baseTeamRating - effectiveRating,
     passedChecks,
     team,
-    isKnockoutFinale: Boolean(halftime.isOfficial) && halftime.week >= 12,
+    isKnockoutFinale: Boolean(halftime.isOfficial) && halftime.week >= 10,
     rng,
   });
 
@@ -5315,6 +5779,10 @@ export function resolveSecondHalf(
     score: finalScore,
     crowdReaction,
     statChecks: secondHalfPhase.statChecks,
+    firstHalfStatChecks: halftime.firstHalfStatChecks,
+    halftimeTactic: halftime.tactic,
+    halftimeFormation: halftime.formation,
+    courtCondition: halftime.courtConditionId,
     logMessages: [
       ...halftime.firstHalfLogs,
       halftimeCallLog,
@@ -5578,13 +6046,18 @@ export function evaluateMilestones(
  * Computes the Captain & Club's Legacy Rank ('S' | 'A' | 'B' | 'C'), Legacy Score,
  * and summary title based on campaign outcome, league points, match record, and Captain OVR.
  */
-export function evaluateCampaignRun(input: {
-  status: CampaignStatus;
-  players: Player[];
-  matchHistory: MatchResult[];
-  leaguePoints: number;
-  unlockedFacilitiesCount?: number;
-}): CampaignRunEvaluation {
+export function evaluateCampaignRun(
+  input: {
+    status: CampaignStatus;
+    players: Player[];
+    matchHistory: MatchResult[];
+    leaguePoints: number;
+    unlockedFacilitiesCount?: number;
+  },
+  language: GameLanguage = 'en'
+): CampaignRunEvaluation {
+  const isEs = language === 'es';
+  const isJa = language === 'ja';
   const { status, players, matchHistory, leaguePoints } = input;
   const unlockedCount = input.unlockedFacilitiesCount ?? 1;
 
@@ -5641,23 +6114,53 @@ export function evaluateCampaignRun(input: {
     rank = 'B';
   }
 
-  const title =
-    status === 'champion' && rank === 'S'
-      ? 'Undisputed National 5-a-Side Dynasty'
+  const title = isJa
+    ? status === 'champion' && rank === 'S'
+      ? '無敗級・全国5人制王朝の覇者'
       : status === 'champion'
-      ? 'National 5-a-Side Masters Champions'
+      ? '全国5人制マスターズ王者'
       : status === 'runner_up'
-      ? 'National Grand Masters Finalists'
-      : 'Regional Grassroots Contenders';
+      ? '全国グランドマスターズ準優勝'
+      : '地域グラスルーツの挑戦者'
+    : isEs
+    ? status === 'champion' && rank === 'S'
+      ? 'Dinastía Nacional 5v5 Indiscutida'
+      : status === 'champion'
+      ? 'Campeonas Nacionales de Maestros 5v5'
+      : status === 'runner_up'
+      ? 'Finalistas del Grand Masters Nacional'
+      : 'Aspirantes de Liga Barrial y Regional'
+    : status === 'champion' && rank === 'S'
+    ? 'Undisputed National 5-a-Side Dynasty'
+    : status === 'champion'
+    ? 'National 5-a-Side Masters Champions'
+    : status === 'runner_up'
+    ? 'National Grand Masters Finalists'
+    : 'Regional Grassroots Contenders';
 
-  const summary =
-    status === 'champion'
-      ? `Crowned National Champions in the Week 12 Grand Finale! Captain ${
-          captain?.name ?? 'Leader'
-        } reached ${captainFinalOvr} OVR and led the squad to ${wins} victories.`
+  const summary = isJa
+    ? status === 'champion'
+      ? `第12週グランドフィナーレで全国制覇！主将${
+          captain?.name ?? 'リーダー'
+        }が総合力 ${captainFinalOvr} に到達し、チームを${wins}勝へ導いた。`
       : status === 'runner_up'
-      ? `Reached the Week 12 Grand Masters Finale and battled to the final whistle (${wins}W-${draws}D-${losses}L, ${leaguePoints} League Pts).`
-      : `Eliminated before the Grand Finale (${wins}W-${draws}D-${losses}L, ${leaguePoints} League Pts). Regroup, manage player energy, and challenge the 12-week campaign again!`;
+      ? `第12週グランドマスターズ決勝に進出し、最後の笛まで戦い抜いた (${wins}勝${draws}分${losses}敗、勝ち点 ${leaguePoints})。`
+      : `決勝戦を前に敗退 (${wins}勝${draws}分${losses}敗、勝ち点 ${leaguePoints})。体力を管理し、再び12週間の挑戦に臨もう！`
+    : isEs
+    ? status === 'champion'
+      ? `¡Coronadas Campeonas Nacionales en la Gran Final! La capitana ${
+          captain?.name ?? 'Líder'
+        } alcanzó ${captainFinalOvr} MED y guió al plantel a ${wins} victorias.`
+      : status === 'runner_up'
+      ? `Llegaron a la Gran Final del Grand Masters y pelearon hasta el último silbato (${wins}G-${draws}E-${losses}P, ${leaguePoints} pts de liga).`
+      : `Eliminadas antes de la Gran Final (${wins}G-${draws}E-${losses}P, ${leaguePoints} pts de liga). Reagrupa, cuida la energía y vuelve a intentar la campaña.`
+    : status === 'champion'
+    ? `Crowned National Champions in the Week 12 Grand Finale! Captain ${
+        captain?.name ?? 'Leader'
+      } reached ${captainFinalOvr} OVR and led the squad to ${wins} victories.`
+    : status === 'runner_up'
+    ? `Reached the Week 12 Grand Masters Finale and battled to the final whistle (${wins}W-${draws}D-${losses}L, ${leaguePoints} League Pts).`
+    : `Eliminated before the Grand Finale (${wins}W-${draws}D-${losses}L, ${leaguePoints} League Pts). Regroup, manage player energy, and challenge the 12-week campaign again!`;
 
   return {
     status,
@@ -5684,22 +6187,29 @@ export interface WeeklyCoachRecommendation {
  * Prioritizes recovery when squad energy/slump risk is dangerous, otherwise targets
  * the upcoming Sunday opponent's matchup gap or a high-value weekly spotlight.
  */
-export function getRecommendedWeeklyCamp(params: {
-  players: Player[];
-  ourZones: OpponentZoneRatings;
-  opponentZones?: OpponentZoneRatings;
-  weeklySpotlights?: WeeklyCampSpotlight[];
-  funds?: number;
-}): WeeklyCoachRecommendation {
+export function getRecommendedWeeklyCamp(
+  params: {
+    players: Player[];
+    ourZones: OpponentZoneRatings;
+    opponentZones?: OpponentZoneRatings;
+    weeklySpotlights?: WeeklyCampSpotlight[];
+    funds?: number;
+    completedCampsThisWeek?: SquadCampId[];
+  },
+  language: GameLanguage = 'en'
+): WeeklyCoachRecommendation {
+  const isEs = language === 'es';
+  const isJa = language === 'ja';
   const {
     players,
     ourZones,
     opponentZones,
     weeklySpotlights = [],
     funds,
+    completedCampsThisWeek = [],
   } = params;
 
-  const energy = getSquadEnergySummary(players);
+  const energy = getSquadEnergySummary(players, language);
   const burnedOutCount = players.filter((p) => p.isBurnedOut).length;
   if (
     energy.avgStamina < 55 ||
@@ -5708,14 +6218,22 @@ export function getRecommendedWeeklyCamp(params: {
   ) {
     return {
       campId: 'camp_recovery',
-      reason: 'Low Energy / Slump Risk',
+      reason: isJa
+        ? '体力低下 / 不調リスク'
+        : isEs
+        ? 'Baja energía / Riesgo de bajón'
+        : 'Low Energy / Slump Risk',
     };
   }
 
-  if (funds !== undefined && funds < 1100) {
+  if (funds !== undefined && funds < 450) {
     return {
       campId: 'camp_recovery',
-      reason: 'Save Funds & Refresh',
+      reason: isJa
+        ? '資金温存＆回復'
+        : isEs
+        ? 'Cuidar fondos y recuperar'
+        : 'Save Funds & Refresh',
     };
   }
 
@@ -5725,14 +6243,22 @@ export function getRecommendedWeeklyCamp(params: {
   if (recoverySpotlight && energy.avgStamina < 72) {
     return {
       campId: 'camp_recovery',
-      reason: 'Spotlight Recovery Boost',
+      reason: isJa
+        ? '休養スポットライト'
+        : isEs
+        ? 'Destacado de recuperación'
+        : 'Spotlight Recovery Boost',
     };
   }
 
   if (!opponentZones) {
     return {
       campId: 'camp_scrimmage',
-      reason: 'Balanced Squad Growth',
+      reason: isJa
+        ? 'チーム全体のバランス強化'
+        : isEs
+        ? 'Crecimiento parejo del plantel'
+        : 'Balanced Squad Growth',
     };
   }
 
@@ -5740,35 +6266,56 @@ export function getRecommendedWeeklyCamp(params: {
     {
       campId: 'camp_attack',
       gap: opponentZones.defense - ourZones.attack,
-      reason: 'Break Opp Defense',
-      cost: 1200,
+      reason: isJa
+        ? '相手守備を攻略'
+        : isEs
+        ? 'Romper defensa rival'
+        : 'Break Opp Defense',
+      cost: 450,
     },
     {
       campId: 'camp_defense',
       gap: opponentZones.attack - ourZones.defense,
-      reason: 'Contain Opp Attack',
-      cost: 1200,
+      reason: isJa
+        ? '相手攻撃を封鎖'
+        : isEs
+        ? 'Frenar ataque rival'
+        : 'Contain Opp Attack',
+      cost: 450,
     },
     {
       campId: 'camp_possession_gk',
       gap:
         (opponentZones.midfield + opponentZones.pace) / 2 -
         (ourZones.midfield + ourZones.pace) / 2,
-      reason: 'Midfield & GK Edge',
-      cost: 1100,
+      reason: isJa
+        ? '中盤＆GKで優位'
+        : isEs
+        ? 'Ventaja en medio y arco'
+        : 'Midfield & GK Edge',
+      cost: 400,
     },
   ];
 
   const affordable = candidates.filter(
     (c) => funds === undefined || funds >= c.cost
   );
-  const pool = affordable.length > 0 ? affordable : candidates;
+  const freshAffordable = affordable.filter(
+    (c) => !completedCampsThisWeek.includes(c.campId)
+  );
+  const pool =
+    freshAffordable.length > 0
+      ? freshAffordable
+      : affordable.length > 0
+      ? affordable
+      : candidates;
   const bestGapChoice = [...pool].sort((a, b) => b.gap - a.gap)[0]!;
 
   const activeSpotlight = weeklySpotlights.find(
     (s) =>
       s.campId !== 'camp_recovery' &&
-      (funds === undefined || funds >= (s.campId === 'camp_scrimmage' ? 1500 : 1200))
+      !completedCampsThisWeek.includes(s.campId) &&
+      (funds === undefined || funds >= (s.campId === 'camp_scrimmage' ? 550 : 450))
   );
 
   if (activeSpotlight) {
@@ -5779,7 +6326,11 @@ export function getRecommendedWeeklyCamp(params: {
     ) {
       return {
         campId: activeSpotlight.campId,
-        reason: 'High-Value Spotlight',
+        reason: isJa
+          ? '高効率スポットライト'
+          : isEs
+          ? 'Destacado de alto valor'
+          : 'High-Value Spotlight',
       };
     }
   }

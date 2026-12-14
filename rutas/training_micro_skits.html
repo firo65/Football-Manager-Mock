@@ -1,0 +1,1576 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><title>Northstar Futsal — Between-Training Micro-Skits</title><style>
+  :root {
+    --bg: #ffffff;
+    --text: #1f2430;
+    --muted: #6c7587;
+    --border: #dfe4ec;
+    --narrator: #8c96a5;
+    --narrator-bg: #f1f3f6;
+    --gio: #c92a54;
+    --gio-bg: #fff8fa;
+    --mara: #6c3dc1;
+    --mara-bg: #faf7ff;
+    --sofia: #0c8599;
+    --sofia-bg: #f3fbfd;
+    --nara: #2b8a3e;
+    --nara-bg: #f4fbf6;
+    --nastya: #1c7ed6;
+    --nastya-bg: #f2f7fd;
+    --coach: #364fc7;
+    --coach-bg: #f5f7ff;
+    --amelia: #d97706;
+    --amelia-bg: #fffbf2;
+  }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body {
+    margin: 0; padding: 24px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text); background: #f5f7fa; font-size: 13px; line-height: 1.45;
+  }
+  .page {
+    max-width: 860px; margin: 0 auto 24px auto; background: #ffffff;
+    padding: 36px 40px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  }
+  .hero {
+    background: #171d29; color: #ffffff; border: 3px solid #d97706;
+    padding: 20px 24px; margin-bottom: 22px;
+  }
+  .hero-kicker { color: #fde68a; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
+  .hero h1 { margin: 0 0 6px 0; font-size: 22px; font-weight: 800; }
+  .hero p { margin: 0; color: #e6e8f2; font-size: 12px; }
+  .captain-section { margin-top: 28px; }
+  .captain-banner {
+    background: #1e2430; color: #f8fafc; padding: 10px 14px;
+    font-size: 14px; font-weight: 800; border-left: 5px solid #fde68a; margin-bottom: 14px;
+  }
+  .scene-card { border: 1px solid var(--border); margin-bottom: 18px; page-break-inside: avoid; }
+  .scene-head {
+    background: #f8fafc; border-bottom: 1px solid var(--border);
+    padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .scene-title { font-weight: 800; font-size: 14px; color: #161e29; }
+  .scene-meta { font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; }
+  .pill { display: inline-block; padding: 2px 7px; font-size: 10px; font-weight: 700; border-radius: 3px; text-transform: uppercase; font-family: ui-monospace, monospace; }
+  .pill-risky { background: #ffe4e6; color: #9f1239; border: 1px solid #fecdd3; }
+  .pill-safe { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+  .pill-mid { background: #ffe4e6; color: #9f1239; border: 1px solid #fecdd3; }
+  .pill-late { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  .beats { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .beat {
+    padding: 8px 11px; border-left: 4px solid var(--border); background: #fff;
+    border-top: 1px solid #f1f3f6; border-right: 1px solid #f1f3f6; border-bottom: 1px solid #f1f3f6;
+  }
+  .beat.gio { border-left-color: var(--gio); background: var(--gio-bg); }
+  .beat.mara { border-left-color: var(--mara); background: var(--mara-bg); }
+  .beat.sofia { border-left-color: var(--sofia); background: var(--sofia-bg); }
+  .beat.nara { border-left-color: var(--nara); background: var(--nara-bg); }
+  .beat.nastya { border-left-color: var(--nastya); background: var(--nastya-bg); }
+  .beat.coach { border-left-color: var(--coach); background: var(--coach-bg); }
+  .beat.amelia { border-left-color: var(--amelia); background: var(--amelia-bg); }
+  .beat.narrator { border-left-color: var(--narrator); background: var(--narrator-bg); font-style: italic; }
+  .beat-top { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px; }
+  .speaker { font-weight: 800; }
+  .loc { color: var(--muted); font-size: 10.5px; }
+  .choices-wrap { margin-top: 4px; display: flex; flex-direction: column; gap: 8px; }
+  .choice-block { border: 1px dashed #cbd5e1; background: #fffdf7; padding: 8px 10px; }
+  .choice-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .choice-label { font-weight: 700; color: #161e29; }
+  .outcome-reward { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .outcome-penalty { background: #ffe4e6; color: #9f1239; border: 1px solid #fda4af; }
+  .outcome-mixed { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+</style></head><body><div class="page">
+  <div class="hero">
+    <div class="hero-kicker">Side Scenarios • Between Training Slots (1→2 &amp; 2→3)</div>
+    <h1>Training Break Micro-Skits (28 Total)</h1>
+    <p>Captain-specific guessing-game skits triggered between Mon–Fri training slots (max 1 per week, never repeated in a run). Each captain has 5 risky guessing-game skits and 2 no-punishment skits.</p>
+  </div><div class="captain-section"><div class="captain-banner">Giovanna Soares (#09 FWD) — 7 Micro-Skits</div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Missing Three Cones</span>
+          <span class="scene-meta"> (ms_gio_cone_skip)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_scrimmage, camp_recovery • </span>
+          <span class="pill pill-risky">Guessing Game (Risky)</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Touchline</span>
+      </div>
+      <div>Giovanna cut inside the orange cone on every turn.</div>
+    </div>
+  
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Touchline</span>
+      </div>
+      <div>Snitch! Come on, Míster, those last two yards were basically decorative~</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Bet you can’t beat Sofia cleanly around the outside line.”</span>
+              <span class="pill outcome-reward">+2 Pace • +4 Morale</span>
+            </div>
+            
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Touchline</span>
+      </div>
+      <div>Oh, it’s ON, headband. Watch the corner line, Sofia—I’m dusting you by a full stride!</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Restart the whole shuttle set from zero.”</span>
+              <span class="pill outcome-penalty">-8 Stamina • -6 Morale</span>
+            </div>
+            
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Touchline</span>
+      </div>
+      <div>Ugh… seriously, Míster? Fine. Ten more pointless lines while Sofia watches like a prison guard.</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Drop it and grab water. Don’t cut it next time.”</span>
+              <span class="pill outcome-reward">+2 Morale</span>
+            </div>
+            
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>Heh. Yeah, yeah, sharp eyes, Míster. Next one’s clean.</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Post-Shot Grudge</span>
+          <span class="scene-meta"> (ms_gio_nutmeg_miss)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_attack • </span>
+          <span class="pill pill-risky">Guessing Game (Risky)</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat nastya">
+      <div class="beat-top">
+        <span class="speaker">Nastya Abramovic</span>
+        <span class="loc">Northstar Gym • Goalmouth</span>
+      </div>
+      <div>Closed the gate. Boot clipped the post.</div>
+    </div>
+  
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Goalmouth</span>
+      </div>
+      <div>Shut up, Nastya! That crossbar moved two inches left, Míster—reset the rack, I’m burying ten in a row.</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “One touch only. No dribbling before the strike.”</span>
+              <span class="pill outcome-reward">+2 Shooting</span>
+            </div>
+            
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Goalmouth</span>
+      </div>
+      <div>One touch? Easy. Don’t blink, Nastya—wait till you hear this lace snap!</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “You’re tired. Sit down and watch Mara finish.”</span>
+              <span class="pill outcome-penalty">-7 Morale</span>
+            </div>
+            
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>Whatever. Didn’t even want another turn anyway.</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Fizz Before Conditioning</span>
+          <span class="scene-meta"> (ms_gio_energy_soda)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_recovery • </span>
+          <span class="pill pill-risky">Guessing Game (Risky)</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">Northstar Gym • Vending Hallway</span>
+      </div>
+      <div>Giovanna comes back from the hallway hiding a neon lime soda behind her calf.</div>
+    </div>
+  
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Vending Hallway</span>
+      </div>
+      <div>What? It’s got lemon in it, Míster! Practically sports science!</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Trade it for cold water and you skip the extra plank.”</span>
+              <span class="pill outcome-reward">+7 Stamina • +3 Morale</span>
+            </div>
+            
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Vending Hallway</span>
+      </div>
+      <div>Deal! Keep the plank—water’s practically gourmet right now!</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Drink it if you want—cramp is your problem.”</span>
+              <span class="pill outcome-penalty">-8 Stamina</span>
+            </div>
+            
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>Urgh… okay, bad idea. Feels like soda fizz in my ribs…</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Two-Touch Showoff</span>
+          <span class="scene-meta"> (ms_gio_mara_dare)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_possession_gk • </span>
+          <span class="pill pill-risky">Guessing Game (Risky)</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">Northstar Gym • Center Circle</span>
+      </div>
+      <div>If Gio beats two girls without looking at her own boots, I’ll carry the ball bag.</div>
+    </div>
+  
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Center Circle</span>
+      </div>
+      <div>Watch me, Míster! Step-over, elastic—</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Keep your head up and lay it off to Nara—that counts too.”</span>
+              <span class="pill outcome-reward">+2 Passing • +4 Team Morale</span>
+            </div>
+            
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Center Circle</span>
+      </div>
+      <div>Hah! Bounce pass straight off Nara’s toe—bag’s yours, Mara! Even I saw that angle, Míster~</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Go on, do three step-overs and embarrass her.”</span>
+              <span class="pill outcome-penalty">-6 Stamina • -6 Morale</span>
+            </div>
+            
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">Northstar Gym • Center Circle</span>
+      </div>
+      <div>She trips over the second step-over while Mara claps slowly. Giovanna kicks the wall padded mat in silence.</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Double-Knotted Boots</span>
+          <span class="scene-meta"> (ms_gio_lace_knot)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_defense • </span>
+          <span class="pill pill-risky">Guessing Game (Risky)</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>Mid-break, Giovanna sits pretending to re-tie an already tight boot while rubbing her shin.</div>
+    </div>
+  
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>What’re you staring at, Míster? Lace came loose. Totally fine.</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Toss her Sofia’s cold pack without calling her out.”</span>
+              <span class="pill outcome-reward">+6 Stamina • +5 Morale</span>
+            </div>
+            
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>…Tch. Thanks, Míster. Just keep this between us before Sofia lectures me.</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Hurry up, we don’t have all day for shoe breaks.”</span>
+              <span class="pill outcome-penalty">-7 Stamina • -5 Morale</span>
+            </div>
+            
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>Said I was fine! Don’t rush me.</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Speakers on the Bench</span>
+          <span class="scene-meta"> (ms_gio_music_warmup)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_scrimmage, camp_attack • </span>
+          <span class="pill pill-safe">No Punishment</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Sideline</span>
+      </div>
+      <div>Míster! Five-minute break—pick the track before next drill. Fast beat or chill lo-fi?</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Fast rhythm—keep the feet bouncing.”</span>
+              <span class="pill outcome-reward">+1 Pace • +4 Morale</span>
+            </div>
+            
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Sideline</span>
+      </div>
+      <div>Yesss! Even Míster gets it—nobody walks at this tempo!</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Chill beat—let everybody catch a breath.”</span>
+              <span class="pill outcome-reward">+5 Team Stamina • +3 Team Morale</span>
+            </div>
+            
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Sideline</span>
+      </div>
+      <div>Ooh, Nara actually stopped shaking for once. Smart call, Míster~</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Half-Peeled Orange</span>
+          <span class="scene-meta"> (ms_gio_pineapple_snack)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_recovery, camp_possession_gk • </span>
+          <span class="pill pill-safe">No Punishment</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>Look what my aunt packed—citrus slices! Wanna steal one, Míster, or leave the rest for Nara and Mara?</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Split them across the five—team snack.”</span>
+              <span class="pill outcome-reward">+5 Team Morale</span>
+            </div>
+            
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>Th-thank you, Gio…! Even Mara took two!</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Keep them yourself—you burned extra miles today.”</span>
+              <span class="pill outcome-reward">+8 Stamina</span>
+            </div>
+            
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>Heh—finally noticed I worked hard, huh Míster? Watch me fly next drill!</div>
+    </div>
+  
+          </div></div></div></div></div><div class="captain-section"><div class="captain-banner">Nara Giannini (#10 MID) — 7 Micro-Skits</div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Scribbled Corner Diagram</span>
+          <span class="scene-meta"> (ms_nara_hidden_notebook)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_possession_gk, camp_scrimmage • </span>
+          <span class="pill pill-risky">Guessing Game (Risky)</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">Northstar Gym • Bleachers</span>
+      </div>
+      <div>During water break, Nara snaps her spiral notebook shut the moment my shadow crosses the bleachers.</div>
+    </div>
+  
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Bleachers</span>
+      </div>
+      <div>N-nothing, Míster! Just math notes… I wasn’t slouching—</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Show me one angle you drew. No grades, just curious.”</span>
+              <span class="pill outcome-reward">+2 Passing • +5 Morale</span>
+            </div>
+            
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Bleachers</span>
+      </div>
+      <div>O-okay… look here—if Mara steps two feet wider, Sofia’s bounce pass clears both markers!</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Read it out loud to the team right now!”</span>
+              <span class="pill outcome-penalty">-8 Morale</span>
+            </div>
+            
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Bleachers</span>
+      </div>
+      <div>I… my throat locked up. Sorry, Míster, I shouldn’t write during break…</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Borrowed Espresso</span>
+          <span class="scene-meta"> (ms_nara_coffee_cup)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_recovery • </span>
+          <span class="pill pill-risky">Guessing Game (Risky)</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">Northstar Gym • Coach’s Office Door</span>
+      </div>
+      <div>Nara hovers near the break table staring at a bitter black coffee can Amelia left behind.</div>
+    </div>
+  
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Coach’s Office Door</span>
+      </div>
+      <div>Míster… if I drink this, will I stay sharper for the next session?</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “You’re twelve, Na. Grab cold water and stretch your calves.”</span>
+              <span class="pill outcome-reward">+8 Stamina</span>
+            </div>
+            
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>R-right… cold water feels way better than pretending to be twenty.</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Sure, half a can wakes anybody up.”</span>
+              <span class="pill outcome-penalty">-7 Stamina • -4 Morale</span>
+            </div>
+            
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Touchline</span>
+      </div>
+      <div>Bleh—my heart is beating too fast and my hands feel shaky…</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">The Apology Habit</span>
+          <span class="scene-meta"> (ms_nara_sorry_loop)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_attack, camp_scrimmage • </span>
+          <span class="pill pill-risky">Guessing Game (Risky)</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Center Circle</span>
+      </div>
+      <div>Sorry, Míster! I hit that diagonal half a beat late again—sorry, Gio, sorry—</div>
+    </div>
+  
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Center Circle</span>
+      </div>
+      <div>She said sorry four times before the ball even stopped rolling.</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Say ‘Mine’ or ‘Turn’ next miss—zero apologies allowed.”</span>
+              <span class="pill outcome-reward">+1 Passing • +1 Pace • +4 Morale</span>
+            </div>
+            
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Center Circle</span>
+      </div>
+      <div>‘Turn, Gio!’ Oh—that worked! Saying the next word is way easier than trying to stop!</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Just be confident! Stop overthinking it!”</span>
+              <span class="pill outcome-penalty">-7 Morale</span>
+            </div>
+            
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Center Circle</span>
+      </div>
+      <div>Be confident… right. Sorry—ah! I said it again…</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Crooked Frames</span>
+          <span class="scene-meta"> (ms_nara_glasses_strap)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_defense • </span>
+          <span class="pill pill-risky">Guessing Game (Risky)</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">Northstar Gym • Touchline</span>
+      </div>
+      <div>Nara keeps pushing her glasses up with her wrist mid-press instead of shielding the ball.</div>
+    </div>
+  
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Touchline</span>
+      </div>
+      <div>Sweat makes the bridge slide down every time I turn…</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Use this spare elastic band—lock them tight before press drills.”</span>
+              <span class="pill outcome-reward">+2 Defending</span>
+            </div>
+            
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Touchline</span>
+      </div>
+      <div>Whoa—didn’t budge once! I can actually step into tackles without flinching now!</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Take them off completely for the next set.”</span>
+              <span class="pill outcome-penalty">-5 Stamina • -6 Morale</span>
+            </div>
+            
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Touchline</span>
+      </div>
+      <div>E-everything’s blurry, Míster… I stepped straight into the cone.</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Quiet Whistle</span>
+          <span class="scene-meta"> (ms_nara_first_call)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_scrimmage, camp_attack • </span>
+          <span class="pill pill-risky">Guessing Game (Risky)</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Halfway Line</span>
+      </div>
+      <div>Nara’s our captain, Míster, and Mara didn’t hear her call the switch from five feet away.</div>
+    </div>
+  
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Halfway Line</span>
+      </div>
+      <div>My voice just cracks whenever the gym echoes…</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Stand opposite me across the gym and shout ONE short word: ‘SWITCH!’”</span>
+              <span class="pill outcome-reward">+1 Passing • +5 Team Morale</span>
+            </div>
+            
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Halfway Line</span>
+      </div>
+      <div>‘SWITCH!’ …Wait—Nastya heard that all the way from goal!</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Make Sofia call the switches instead.”</span>
+              <span class="pill outcome-penalty">-8 Morale</span>
+            </div>
+            
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Halfway Line</span>
+      </div>
+      <div>Right… Sofia’s way steadier at it than me anyway.</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Blue Dry-Erase</span>
+          <span class="scene-meta"> (ms_nara_chalkboard_marker)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_possession_gk • </span>
+          <span class="pill pill-safe">No Punishment</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Whiteboard</span>
+      </div>
+      <div>Um, Míster! I cleaned the board and found two fresh markers—want me to draw our triangle spacing or help refill water bottles?</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Draw the triangle spacing—let’s test your read.”</span>
+              <span class="pill outcome-reward">+2 Passing</span>
+            </div>
+            
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Whiteboard</span>
+      </div>
+      <div>Yes! Look—if Fixo steps three yards wider, the wall pass stays wide open!</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Water bottles first—rest your head a minute.”</span>
+              <span class="pill outcome-reward">+6 Stamina • +3 Team Morale</span>
+            </div>
+            
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>Thank you, Míster—everyone’s bottles are chilled too!</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Quiet Bleacher Break</span>
+          <span class="scene-meta"> (ms_nara_rice_cracker)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_recovery, camp_scrimmage • </span>
+          <span class="pill pill-safe">No Punishment</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Bleachers</span>
+      </div>
+      <div>Amelia left an extra banana and rice cake on the cooler. Which one sounds better before next slot, Míster?</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Take the banana—good potassium for legs.”</span>
+              <span class="pill outcome-reward">+8 Stamina</span>
+            </div>
+            
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Bleachers</span>
+      </div>
+      <div>Calves feel way lighter already. Ready when you blow the whistle, Míster!</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Break the rice cake in five—share the luck.”</span>
+              <span class="pill outcome-reward">+5 Team Morale</span>
+            </div>
+            
+    <div class="beat nastya">
+      <div class="beat-top">
+        <span class="speaker">Nastya Abramovic</span>
+        <span class="loc">Northstar Gym • Bleachers</span>
+      </div>
+      <div>Crunchy peace offering. Good captain.</div>
+    </div>
+  
+          </div></div></div></div></div><div class="captain-section"><div class="captain-banner">Sofia Varga (#04 DEF) — 7 Micro-Skits</div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Red Ribbon on the Floor</span>
+          <span class="scene-meta"> (ms_sofia_ribbon_drop)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_defense, camp_recovery • </span>
+          <span class="pill pill-risky">Guessing Game (Risky)</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">Northstar Gym • Touchline</span>
+      </div>
+      <div>One of Sofia’s red ribbons slips loose during a slide tackle. Giovanna bends to scoop it up teasingly.</div>
+    </div>
+  
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Touchline</span>
+      </div>
+      <div>Don’t touch it, Gio.</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Pick it up cleanly by the edge, hand it back without a joke.”</span>
+              <span class="pill outcome-reward">+2 Defending • +4 Morale</span>
+            </div>
+            
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Touchline</span>
+      </div>
+      <div>…Thanks, Míster. Give me ten seconds to retie it and call the line back.</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Ditch the ribbons for practice—they just get in the way.”</span>
+              <span class="pill outcome-penalty">-9 Morale</span>
+            </div>
+            
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Touchline</span>
+      </div>
+      <div>They don’t get in the way. Back off.</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">70% Wrapper</span>
+          <span class="scene-meta"> (ms_sofia_dark_chocolate)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_scrimmage, camp_recovery • </span>
+          <span class="pill pill-risky">Guessing Game (Risky)</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">Northstar Gym • Locker Bench</span>
+      </div>
+      <div>Alone after extra tackling reps, Sofia sits staring at her knees, rubbing her forehead. No teammates nearby.</div>
+    </div>
+  
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Locker Bench</span>
+      </div>
+      <div>I didn’t ask for a break, Míster.</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: Set two squares of dark chocolate on the bench and walk out.</span>
+              <span class="pill outcome-reward">+7 Stamina • +5 Morale</span>
+            </div>
+            
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">Northstar Gym • Hallway</span>
+      </div>
+      <div>Five steps down the hall, I hear foil crinkle softly once. When Sofia jogs back onto court, her jaw is finally loose.</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Tell me what’s bothering you. You carry too much inside.”</span>
+              <span class="pill outcome-penalty">-7 Morale</span>
+            </div>
+            
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Locker Bench</span>
+      </div>
+      <div>I’m twelve, Míster, not a clinic case. Next set’s waiting.</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">First-Aid Tape</span>
+          <span class="scene-meta"> (ms_sofia_shin_bruise)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_defense • </span>
+          <span class="pill pill-risky">Guessing Game (Risky)</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">Northstar Gym • Sideline</span>
+      </div>
+      <div>Ow—bleeding heel again. Somebody throw me a bandage!</div>
+    </div>
+  
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Sideline</span>
+      </div>
+      <div>Hold still, Mara. Take off the sock before you stain your boot.</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Sofia, handle the tape. Everybody else stretch two minutes.”</span>
+              <span class="pill outcome-reward">+2 Physical • +4 Team Morale</span>
+            </div>
+            
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Sideline</span>
+      </div>
+      <div>Done. Double wrap over the Achilles so it won’t rub on cuts.</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Give me that roll, Sofia—stop mothering them.”</span>
+              <span class="pill outcome-penalty">-7 Morale</span>
+            </div>
+            
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Sideline</span>
+      </div>
+      <div>Fine. Wrap it loose yourself then.</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Crow and Chalk</span>
+          <span class="scene-meta"> (ms_sofia_nastya_riddle)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_possession_gk, camp_scrimmage • </span>
+          <span class="pill pill-risky">Guessing Game (Risky)</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat nastya">
+      <div class="beat-top">
+        <span class="speaker">Nastya Abramovic</span>
+        <span class="loc">Northstar Gym • Goalmouth</span>
+      </div>
+      <div>Two bells chime inside an empty pocket, yet the third crow sits on the weak beam.</div>
+    </div>
+  
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Goalmouth</span>
+      </div>
+      <div>Right. Nobody stayed back-post on that rotation. Want me to fix it, Míster?</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Trust your read—shift yourself back-post and call Mara down.”</span>
+              <span class="pill outcome-reward">+2 Defending</span>
+            </div>
+            
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Goalmouth</span>
+      </div>
+      <div>Good. Nastya watches the near seam, I cover the back post.</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Nastya, stop talking in riddles and point where you want her!”</span>
+              <span class="pill outcome-penalty">-5 Morale • -4 Team Morale</span>
+            </div>
+            
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Goalmouth</span>
+      </div>
+      <div>She just told you where, Míster. Never mind.</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Too Much Heat</span>
+          <span class="scene-meta"> (ms_sofia_cannon_pass)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_attack • </span>
+          <span class="pill pill-risky">Guessing Game (Risky)</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">Northstar Gym • Touchline</span>
+      </div>
+      <div>Sofia snaps a chest-high clearance straight through a gap—way too hot for Nara to trap.</div>
+    </div>
+  
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Touchline</span>
+      </div>
+      <div>Lane was open. Should’ve trapped it.</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Pass to the front foot she can control first, not the lane.”</span>
+              <span class="pill outcome-reward">+2 Passing</span>
+            </div>
+            
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Touchline</span>
+      </div>
+      <div>…Right. Soften the bounce into Nara’s instep. Let me hit one more.</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Don’t kick forward at all if it’s risky—dump it out.”</span>
+              <span class="pill outcome-penalty">-7 Morale</span>
+            </div>
+            
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Touchline</span>
+      </div>
+      <div>Fine. Safety first into the bleachers then.</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Sweeping Dust</span>
+          <span class="scene-meta"> (ms_sofia_locker_broom)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_recovery • </span>
+          <span class="pill pill-safe">No Punishment</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Touchline</span>
+      </div>
+      <div>Dust by the north corner gets slick. Want me to sweep the baseline quick or check everybody’s ankle tape?</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Sweep the corner—clean footing saves knees.”</span>
+              <span class="pill outcome-reward">+5 Team Stamina</span>
+            </div>
+            
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • North Corner</span>
+      </div>
+      <div>Floor bites properly again. No excuses on sharp cuts now.</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Check the ankle tape—build up strength cleanly.”</span>
+              <span class="pill outcome-reward">+2 Physical</span>
+            </div>
+            
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>Everybody’s locked in tight. Ready for the contact drill, Míster.</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Stopwatch Check</span>
+          <span class="scene-meta"> (ms_sofia_watch_timing)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_defense, camp_possession_gk • </span>
+          <span class="pill pill-safe">No Punishment</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>Break’s four minutes long, Míster. Use the rest for water or walk our pressing trigger with me?</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Walk the pressing trigger together—just two passes.”</span>
+              <span class="pill outcome-reward">+1 Defending • +1 Passing</span>
+            </div>
+            
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Center Circle</span>
+      </div>
+      <div>Step on the touch, cut off inside, force toward the wall. Clean.</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Take all four minutes off your feet.”</span>
+              <span class="pill outcome-reward">+8 Stamina</span>
+            </div>
+            
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>Copy that, Míster. Breathing’s steady.</div>
+    </div>
+  
+          </div></div></div></div></div><div class="captain-section"><div class="captain-banner">Mara Laurent (#05 FWD) — 7 Micro-Skits</div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Wrong Foot Trap</span>
+          <span class="scene-meta"> (ms_mara_left_foot)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_attack • </span>
+          <span class="pill pill-risky">Guessing Game (Risky)</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">Northstar Gym • Shooting Box</span>
+      </div>
+      <div>Mara skies three straight half-volleys when forced onto her left foot, glaring at the ball rack.</div>
+    </div>
+  
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">Northstar Gym • Shooting Box</span>
+      </div>
+      <div>Ball’s flat, Míster. Swap this garbage out before next set.</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Set your plant toe slightly forward first—your swing’s fine.”</span>
+              <span class="pill outcome-reward">+2 Shooting</span>
+            </div>
+            
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">Northstar Gym • Shooting Box</span>
+      </div>
+      <div>Tch—yeah, alright, plant foot was crooked. Feed another one, I’m drilling the corner!</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Stop blaming the ball just because Giovanna hit hers.”</span>
+              <span class="pill outcome-penalty">-8 Morale</span>
+            </div>
+            
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">Northstar Gym • Shooting Box</span>
+      </div>
+      <div>Keep Gio’s name out of my drill, Míster.</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Half-Yard Short</span>
+          <span class="scene-meta"> (ms_mara_bad_pass)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_possession_gk, camp_scrimmage • </span>
+          <span class="pill pill-risky">Guessing Game (Risky)</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Wing</span>
+      </div>
+      <div>Sorry, Mara—too soft again!</div>
+    </div>
+  
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">Northstar Gym • Wing</span>
+      </div>
+      <div>Then stop throwing hospital passes, Míster—why am I supposed to chase half-baked balls?</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “First striker to meet short passes scores twice as many tap-ins.”</span>
+              <span class="pill outcome-reward">+2 Pace • +4 Team Morale</span>
+            </div>
+            
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">Northstar Gym • Wing</span>
+      </div>
+      <div>…Tch. Double the numbers if I step toward it? Fine. Hit it anywhere near me next set, Na.</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Fine, hold your line and tell Nara to pass harder.”</span>
+              <span class="pill outcome-penalty">-5 Morale • -5 Team Morale</span>
+            </div>
+            
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Wing</span>
+      </div>
+      <div>Great. Four runners and one statue.</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Monogrammed Towel</span>
+          <span class="scene-meta"> (ms_mara_vip_towel)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_recovery, camp_defense • </span>
+          <span class="pill pill-risky">Guessing Game (Risky)</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>Mara refuses the worn club towels, pulling a thick monogrammed bath towel from her designer duffel—only to see Giovanna soaked in sweat without one.</div>
+    </div>
+  
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>What? I brought two clean ones. Keep looking, Míster.</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: Say nothing—nod toward the spare towel and let her choose.</span>
+              <span class="pill outcome-reward">+4 Morale • +5 Team Morale</span>
+            </div>
+            
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>Ugh—here, Gio, catch! Don’t drip on the floorboards like a stray dog!</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Use the cheap club towels like everyone else, princess.”</span>
+              <span class="pill outcome-penalty">-8 Morale</span>
+            </div>
+            
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>Call me princess one more time and I’m walking to my car, Míster.</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">No Whistle</span>
+          <span class="scene-meta"> (ms_mara_phantom_foul)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_defense, camp_scrimmage • </span>
+          <span class="pill pill-risky">Guessing Game (Risky)</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">Northstar Gym • Penalty Box</span>
+      </div>
+      <div>Sofia shoulders Mara cleanly off the ball; Mara hits the deck clutching her shin, glaring up at me for a foul.</div>
+    </div>
+  
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">Northstar Gym • Penalty Box</span>
+      </div>
+      <div>Míster! Call that! She took my whole hip!</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Play on. Refs won’t bail you out at Nationals—shield back harder.”</span>
+              <span class="pill outcome-reward">+2 Physical</span>
+            </div>
+            
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">Northstar Gym • Penalty Box</span>
+      </div>
+      <div>…Fine! Next time I drop my shoulder first, Sofia—try bouncing me off then!</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Blow the whistle—foul on Sofia, take a breather.”</span>
+              <span class="pill outcome-penalty">-6 Morale • -4 Team Morale</span>
+            </div>
+            
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Penalty Box</span>
+      </div>
+      <div>She dove before I touched her, Míster. Unbelievable.</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Pride and Ice</span>
+          <span class="scene-meta"> (ms_mara_late_ice)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_recovery • </span>
+          <span class="pill pill-risky">Guessing Game (Risky)</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">Northstar Gym • Hallway</span>
+      </div>
+      <div>Mara insists on running extra sprints despite dragging her right toe on the pivot turn.</div>
+    </div>
+  
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">Northstar Gym • Hallway</span>
+      </div>
+      <div>Don’t even think about benching me for slot two, Míster. I’m fine.</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Three minutes of ice isn’t weakness—pros protect their ankles.”</span>
+              <span class="pill outcome-reward">+8 Stamina • +4 Morale</span>
+            </div>
+            
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>…Pros, huh. Three minutes exact, Míster. Time me.</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “If you’re hurting, stop pretending to be tough.”</span>
+              <span class="pill outcome-penalty">-8 Stamina • -6 Morale</span>
+            </div>
+            
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">Northstar Gym • Hallway</span>
+      </div>
+      <div>Watch me finish the sprints anyway.</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Top-Corner Target</span>
+          <span class="scene-meta"> (ms_mara_corner_bet)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_attack, camp_scrimmage • </span>
+          <span class="pill pill-safe">No Punishment</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">Northstar Gym • Goalmouth</span>
+      </div>
+      <div>Five balls left on the rack, Míster. Aim top-corner rockets or work one-two layoffs with Nara?</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Top corner—bury five straight.”</span>
+              <span class="pill outcome-reward">+2 Shooting</span>
+            </div>
+            
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">Northstar Gym • Goalmouth</span>
+      </div>
+      <div>Five for five, net still shaking. Pay up on Sunday praise, Míster.</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “One-two layoffs with Nara—sharpen the link.”</span>
+              <span class="pill outcome-reward">+2 Passing • +3 Team Morale</span>
+            </div>
+            
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Goalmouth</span>
+      </div>
+      <div>Whoa—every bounce pass came straight to my toe!</div>
+    </div>
+  
+          </div></div></div></div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Import Snack</span>
+          <span class="scene-meta"> (ms_mara_protein_bar)</span>
+        </div>
+        <div>
+          <span class="scene-meta">Drills: camp_recovery, camp_possession_gk • </span>
+          <span class="pill pill-safe">No Punishment</span>
+        </div>
+      </div>
+      <div class="beats">
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>Driver dropped off almond energy bars in my locker. Want me to eat one before drills or toss the box in the middle?</div>
+    </div>
+  <div class="choices-wrap"><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Take one yourself—fuel up for the sprint slot.”</span>
+              <span class="pill outcome-reward">+8 Stamina</span>
+            </div>
+            
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>Smart. Nobody hits top gear on an empty tank.</div>
+    </div>
+  
+          </div><div class="choice-block">
+            <div class="choice-head">
+              <span class="choice-label">Coach Choice: “Toss the box out—let everybody grab one.”</span>
+              <span class="pill outcome-reward">+4 Team Stamina • +4 Team Morale</span>
+            </div>
+            
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>Wait—these taste expensive! Alright, rich girl scores one point today!</div>
+    </div>
+  
+          </div></div></div></div></div></div></body></html>

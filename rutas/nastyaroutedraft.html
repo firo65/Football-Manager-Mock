@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Northstar Futsal Club — Nastya Abramovic (#1 GK)</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1f2430;
+      --muted: #6c7587;
+      --border: #dfe4ec;
+      --chapter: #1c7ed6;
+      --chapter-bg: #f2f7fd;
+      --skit: #d97706;
+      --skit-bg: #fffaf0;
+      --narrator: #8c96a5;
+      --narrator-bg: #f1f3f6;
+      --gio: #c92a54;
+      --gio-bg: #fff8fa;
+      --mara: #6c3dc1;
+      --mara-bg: #faf7ff;
+      --sofia: #0c8599;
+      --sofia-bg: #f3fbfd;
+      --nara: #2b8a3e;
+      --nara-bg: #f4fbf6;
+      --nastya: #1c7ed6;
+      --nastya-bg: #f2f7fd;
+      --coach: #364fc7;
+      --coach-bg: #f5f7ff;
+      --amelia: #d97706;
+      --amelia-bg: #fffbf2;
+      --decision: #2f9e44;
+      --decision-bg: #eefaf1;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: #f5f7fa;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .page {
+      max-width: 820px;
+      margin: 0 auto 24px auto;
+      background: #ffffff;
+      padding: 36px 40px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .hero {
+      background: #171d29;
+      color: #ffffff;
+      border: 3px solid #1c7ed6;
+      padding: 22px 24px;
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .avatar-box {
+      width: 112px;
+      height: 148px;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: #222b3d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 11px;
+      color: #c8cbe0;
+      padding: 8px;
+    }
+
+    .hero-kicker {
+      color: #74c0fc;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .hero h1 {
+      margin: 0 0 4px 0;
+      font-size: 23px;
+      font-weight: 800;
+    }
+
+    .hero-sub {
+      color: #d0d4e4;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .hero-blurb {
+      margin: 0;
+      color: #e6e8f2;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .arc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .arc-card {
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .arc-card.nastya-arc { border-color: #339af0; }
+    .arc-card.coach-arc { border-color: #5c7cfa; }
+
+    .arc-card h3 {
+      margin: 0 0 6px 0;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .arc-card.nastya-arc h3 { color: var(--nastya); }
+    .arc-card.coach-arc h3 { color: var(--coach); }
+
+    .arc-card p {
+      margin: 0;
+      font-size: 11.5px;
+      color: #343a40;
+    }
+
+    .index-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #495057;
+      margin: 0 0 10px 0;
+    }
+
+    .index-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .index-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border: 1px solid #e9ecef;
+      background: #ffffff;
+    }
+
+    .index-row.is-chapter {
+      border-color: #a5d8ff;
+      background: var(--chapter-bg);
+    }
+
+    .index-row.is-skit {
+      border-color: #f3c677;
+      background: var(--skit-bg);
+    }
+
+    .index-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .index-num {
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--muted);
+      width: 22px;
+    }
+
+    .index-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .is-chapter .index-tag { color: var(--chapter); }
+    .is-skit .index-tag { color: var(--skit); }
+
+    .index-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .index-week {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .scene {
+      margin-top: 28px;
+      page-break-before: always;
+    }
+
+    .scene-header {
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      border: 1.5px solid var(--chapter);
+      background: var(--chapter-bg);
+    }
+
+    .scene-header.skit {
+      border-color: var(--skit);
+      background: var(--skit-bg);
+    }
+
+    .scene-meta {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--chapter);
+      margin-bottom: 3px;
+    }
+
+    .scene-header.skit .scene-meta {
+      color: var(--skit);
+    }
+
+    .scene-header h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #1a1d24;
+    }
+
+    .prologue-note {
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      border: 1px dashed #adb5bd;
+      background: #f8f9fa;
+      color: #495057;
+      font-size: 11.5px;
+      font-style: italic;
+    }
+
+    .beat {
+      position: relative;
+      padding: 9px 14px;
+      margin-bottom: 8px;
+      border: 1px solid #e6e9ef;
+      border-left: 4px solid var(--narrator);
+      background: #ffffff;
+      break-inside: avoid;
+    }
+
+    .beat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 3px;
+    }
+
+    .speaker {
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .loc {
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .beat p {
+      margin: 0;
+      font-size: 12.5px;
+    }
+
+    .beat.narrator {
+      border-left-color: var(--narrator);
+      background: var(--narrator-bg);
+    }
+    .beat.narrator .speaker { color: #495057; }
+    .beat.narrator p { font-style: italic; color: #2b303a; }
+
+    .beat.gio { border-left-color: var(--gio); background: var(--gio-bg); }
+    .beat.gio .speaker { color: var(--gio); }
+
+    .beat.mara { border-left-color: var(--mara); background: var(--mara-bg); }
+    .beat.mara .speaker { color: var(--mara); }
+
+    .beat.sofia { border-left-color: var(--sofia); background: var(--sofia-bg); }
+    .beat.sofia .speaker { color: var(--sofia); }
+
+    .beat.nara { border-left-color: var(--nara); background: var(--nara-bg); }
+    .beat.nara .speaker { color: var(--nara); }
+
+    .beat.nastya { border-left-color: var(--nastya); background: var(--nastya-bg); }
+    .beat.nastya .speaker { color: var(--nastya); }
+
+    .beat.coach { border-left-color: var(--coach); background: var(--coach-bg); }
+    .beat.coach .speaker { color: var(--coach); }
+
+    .beat.amelia { border-left-color: var(--amelia); background: var(--amelia-bg); }
+    .beat.amelia .speaker { color: var(--amelia); }
+
+    .decision {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border: 1.5px solid #69db7c;
+      background: var(--decision-bg);
+      break-inside: avoid;
+    }
+
+    .decision-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--decision);
+      margin-bottom: 5px;
+    }
+
+    .decision p {
+      margin: 2px 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: #184e25;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .page {
+        box-shadow: none;
+        margin: 0;
+        padding: 18px 24px;
+        max-width: none;
+      }
+      @page {
+        size: A4;
+        margin: 14mm 12mm;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page">
+    <div class="hero">
+      <div class="avatar-box">
+        Nastya (#1)<br />Character Sprite
+      </div>
+      <div>
+        <div class="hero-kicker">Northstar Futsal Club • Captain Route Script</div>
+        <h1>Nastya Abramovic (#1 GK)</h1>
+        <div class="hero-sub">12-Week Season Adaptation — 4 Key Chapters &amp; 6 Short Skits</div>
+        <p class="hero-blurb">
+          A character-driven sports narrative following a deadpan, literal-minded goalkeeper and reformed <em>chuuni</em> and her silent-brooding ex-pro coach as jammed callouts, index-card pep talks, and an old secret behind Mara’s iron gate give way to plain words and stepping out of the box on the road to Real Crown.
+        </p>
+      </div>
+    </div>
+
+    <div class="arc-grid">
+      <div class="arc-card nastya-arc">
+        <h3>Nastya's Arc</h3>
+        <p>Deadpan, observant keeper who hides behind cryptic proverbs and silent reflexes — until match pressure exposes how badly her calls jam up, forcing her to drop the riddles, speak plainly, and step out of the box with her team.</p>
+      </div>
+      <div class="arc-card coach-arc">
+        <h3>Coach ('Míster')'s Arc</h3>
+        <p>Ex–2nd Division coach who picks Nastya hoping for "zero drama" because he’s still hiding behind silence himself — until realizing he can’t ask a twelve-year-old to stop hiding behind gloves while he hides behind a stopwatch.</p>
+      </div>
+    </div>
+
+    <div class="index-title">Episode &amp; Skit Index (10 Scenes • 130 Beats)</div>
+    <div class="index-list">
+      <div class="index-row is-chapter">
+        <div class="index-left">
+          <span class="index-num">01.</span>
+          <div>
+            <div class="index-tag">CHAPTER 1 • CAPTAINCY</div>
+            <div class="index-name">Gloves, Six Words &amp; “No Drama”</div>
+          </div>
+        </div>
+        <div class="index-week">Week 1 • Season Start</div>
+      </div>
+      <div class="index-row is-skit">
+        <div class="index-left">
+          <span class="index-num">02.</span>
+          <div>
+            <div class="index-tag">SHORT SKIT 1 • WEEK 1</div>
+            <div class="index-name">Username: FifthShadow</div>
+          </div>
+        </div>
+        <div class="index-week">Week 1 • After Training Camp</div>
+      </div>
+      <div class="index-row is-skit">
+        <div class="index-left">
+          <span class="index-num">03.</span>
+          <div>
+            <div class="index-tag">SHORT SKIT 2 • WEEK 2</div>
+            <div class="index-name">Index Cards &amp; Elevated Panic</div>
+          </div>
+        </div>
+        <div class="index-week">Week 2 • Grassroots Division</div>
+      </div>
+      <div class="index-row is-skit">
+        <div class="index-left">
+          <span class="index-num">04.</span>
+          <div>
+            <div class="index-tag">SHORT SKIT 3 • WEEK 3</div>
+            <div class="index-name">Behind the Iron Gate</div>
+          </div>
+        </div>
+        <div class="index-week">Week 3 • Grassroots Reality Check</div>
+      </div>
+      <div class="index-row is-skit">
+        <div class="index-left">
+          <span class="index-num">05.</span>
+          <div>
+            <div class="index-tag">SHORT SKIT 4 • WEEK 4</div>
+            <div class="index-name">Word Jam</div>
+          </div>
+        </div>
+        <div class="index-week">Week 4 • Grassroots Finale Week</div>
+      </div>
+      <div class="index-row is-chapter">
+        <div class="index-left">
+          <span class="index-num">06.</span>
+          <div>
+            <div class="index-tag">CHAPTER 2 • REGIONAL CONTENDERS</div>
+            <div class="index-name">Silent Box</div>
+          </div>
+        </div>
+        <div class="index-week">Week 5 • Entering Regional Contenders</div>
+      </div>
+      <div class="index-row is-chapter">
+        <div class="index-left">
+          <span class="index-num">07.</span>
+          <div>
+            <div class="index-tag">CHAPTER 3 • MID-SEASON BREAKTHROUGH</div>
+            <div class="index-name">One-Word Calls</div>
+          </div>
+        </div>
+        <div class="index-week">Week 7 • Post-Checkpoint Turning Point</div>
+      </div>
+      <div class="index-row is-skit">
+        <div class="index-left">
+          <span class="index-num">08.</span>
+          <div>
+            <div class="index-tag">SHORT SKIT 5 • WEEK 9</div>
+            <div class="index-name">Thermos Tea &amp; Tape</div>
+          </div>
+        </div>
+        <div class="index-week">Week 9 • National Championship Stage</div>
+      </div>
+      <div class="index-row is-skit">
+        <div class="index-left">
+          <span class="index-num">09.</span>
+          <div>
+            <div class="index-tag">SHORT SKIT 6 • WEEK 11</div>
+            <div class="index-name">Leaving the Goal Line</div>
+          </div>
+        </div>
+        <div class="index-week">Week 11 • National Semi-Final Week</div>
+      </div>
+      <div class="index-row is-chapter">
+        <div class="index-left">
+          <span class="index-num">10.</span>
+          <div>
+            <div class="index-tag">CHAPTER 4 • GRAND FINALE</div>
+            <div class="index-name">The Fifth Shadow Steps Out</div>
+          </div>
+        </div>
+        <div class="index-week">Week 12 • Grand Masters Finale</div>
+      </div>
+    </div>
+
+    <div class="scene">
+      <div class="scene-header">
+        <div class="scene-meta">CHAPTER 1 • CAPTAINCY | Week 1 • Season Start (16 beats)</div>
+        <h2>Gloves, Six Words &amp; “No Drama”</h2>
+      </div>
+
+      <div class="prologue-note">
+        [Pre-Game Shared Prologue runs separately before Captain Selection: 6:00 AM shift, Second Division ban, knee ache, Profe Kloss, and meeting Amelia &amp; the squad at Northstar Gym.]
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Day 1</span></div>
+        <p>Two forwards already glaring daggers across the center circle, a #10 shrinking against the wall, and a defender staring holes through the floorboards. Only one player on Amelia’s sheet hasn’t raised her voice once.</p>
+      </div>
+      <div class="beat coach">
+        <div class="beat-top"><span class="speaker">Coach</span><span class="loc">Northstar Gym • Day 1</span></div>
+        <p>Starting five, listen up. Nastya wears the armband this season—she sees the whole floor from goal.</p>
+      </div>
+      <div class="beat gio">
+        <div class="beat-top"><span class="speaker">Giovanna Soares [serious]</span><span class="loc">Northstar Gym • Day 1</span></div>
+        <p>Wait—the keeper?! She’s said like four words all morning!</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [neutral]</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>Eyes see more from the back.</p>
+      </div>
+      <div class="beat mara">
+        <div class="beat-top"><span class="speaker">Mara Laurent [neutral]</span><span class="loc">Northstar Gym • Day 1</span></div>
+        <p>Fine by me. At least she won’t waste breath lecturing me.</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Scrimmage</span></div>
+        <p>Ten minutes into scrimmage, Nastya smothers a point-blank drive cleanly, pops up, and bowls a sharp outlet straight onto Nara’s foot. Smooth, quiet, zero ego. Maybe I finally picked an easy season.</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Scrimmage</span></div>
+        <p>Then the press flips. Two attackers rotate fast toward our box—Sofia steps to the ball, Giovanna tracks inside, and a third runner slips wide open behind them toward the back post.</p>
+      </div>
+      <div class="beat sofia">
+        <div class="beat-top"><span class="speaker">Sofia Varga [serious]</span><span class="loc">Northstar Gym • Defensive Arc</span></div>
+        <p>Switch or stay, Nastya?!</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [tired]</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>The—the raven crosses behind the—watch the blind gate!</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>Both defenders freeze for half a beat, stay glued to the ball, and leave the back-post runner completely unmarked for an easy tap-in.</p>
+      </div>
+      <div class="beat gio">
+        <div class="beat-top"><span class="speaker">Giovanna Soares [fired_up]</span><span class="loc">Northstar Gym • Center Court</span></div>
+        <p>WHAT RAVEN?! Just say “back post,” weirdo!!</p>
+      </div>
+      <div class="beat sofia">
+        <div class="beat-top"><span class="speaker">Sofia Varga [neutral]</span><span class="loc">Northstar Gym • Defensive Arc</span></div>
+        <p>She meant weak side. Keep track of your own shoulder.</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [serious]</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>…I said watch the gate.</p>
+      </div>
+      <div class="beat coach">
+        <div class="beat-top"><span class="speaker">Coach</span><span class="loc">Northstar Gym • Touchline</span></div>
+        <p>Keepers talk with their hands. Clean it up next rep, Captain.</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Touchline</span></div>
+        <p>I blow the whistle and act like it’s nothing, watching Nastya stare intently at her gloves while Giovanna mutters under her breath. No drama, huh?</p>
+      </div>
+      <div class="beat amelia">
+        <div class="beat-top"><span class="speaker">Amelia</span><span class="loc">Northstar Gym • Hallway</span></div>
+        <p>Silent captain, noisy forwards, and nobody speaks the same language. Should be a peaceful twelve weeks, Míster.</p>
+      </div>
+
+      <div class="decision">
+        <div class="decision-label">Player Decision:</div>
+        <p>&gt; “She’s calm under shots—the callouts will sort themselves out once they learn her style.” (+4 Morale)</p>
+        <p>&gt; “Note to self: get her yelling actual directions before Sunday’s opener.” (+4 Morale)</p>
+      </div>
+    </div>
+
+    <div class="scene">
+      <div class="scene-header skit">
+        <div class="scene-meta">SHORT SKIT 1 • WEEK 1 | Week 1 • After Training Camp (10 beats)</div>
+        <h2>Username: FifthShadow</h2>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">District Bus Stop • Dusk</span></div>
+        <p>Heading for the evening train after camp, I spot Sofia sitting under her black lace parasol on the corner bench—with Nastya standing calmly beside her, zero awkwardness between them.</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [neutral]</span><span class="loc">District Bus Stop • Dusk</span></div>
+        <p>The sky leaks iron tonight. Your bag strap still sits three millimeters off.</p>
+      </div>
+      <div class="beat sofia">
+        <div class="beat-top"><span class="speaker">Sofia Varga [neutral]</span><span class="loc">District Bus Stop • Dusk</span></div>
+        <p>Stitched it at the station. Wait—are you still using “FifthShadow” on the old board, or did you delete the log?</p>
+      </div>
+      <div class="beat coach">
+        <div class="beat-top"><span class="speaker">Coach</span><span class="loc">District Bus Stop • Dusk</span></div>
+        <p>Hold on—you two knew each other before tryouts?</p>
+      </div>
+      <div class="beat sofia">
+        <div class="beat-top"><span class="speaker">Sofia Varga [tired]</span><span class="loc">District Bus Stop • Dusk</span></div>
+        <p>…Barely. An old gothic design forum a year or two back. I posted dress patterns.</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [neutral]</span><span class="loc">District Bus Stop • Dusk</span></div>
+        <p>I wrote dark-fantasy character logs. And wore fingerless wraps.</p>
+      </div>
+      <div class="beat coach">
+        <div class="beat-top"><span class="speaker">Coach</span><span class="loc">District Bus Stop • Dusk</span></div>
+        <p>You? Wait—you used to dress gothic too?</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [neutral]</span><span class="loc">District Bus Stop • Dusk</span></div>
+        <p>Yes. Then I started playing keeper. Long sleeves and chains catch on the crossbar.</p>
+      </div>
+      <div class="beat sofia">
+        <div class="beat-top"><span class="speaker">Sofia Varga [neutral]</span><span class="loc">District Bus Stop • Dusk</span></div>
+        <p>She dropped the wardrobe. Kept the brain.</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">District Bus Stop • Dusk</span></div>
+        <p>Sofia taps her parasol shut like that explains everything, while Nastya nods once with total, deadpan seriousness. Suddenly half the morning makes way more sense.</p>
+      </div>
+
+      <div class="decision">
+        <div class="decision-label">Player Decision:</div>
+        <p>&gt; Leave them to it—at least two starters on this team already speak the same language. (+4 Morale)</p>
+        <p>&gt; “Alright, ‘FifthShadow.’ Just save the character logs for after the whistle.” (+4 Morale)</p>
+      </div>
+    </div>
+
+    <div class="scene">
+      <div class="scene-header skit">
+        <div class="scene-meta">SHORT SKIT 2 • WEEK 2 | Week 2 • Grassroots Division (10 beats)</div>
+        <h2>Index Cards &amp; Elevated Panic</h2>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Midweek Practice</span></div>
+        <p>Grassroots prep. Between drills, Nara scuffs an easy square pass out of bounds and immediately hunches her shoulders.</p>
+      </div>
+      <div class="beat nara">
+        <div class="beat-top"><span class="speaker">Nara Giannini [sad]</span><span class="loc">Northstar Gym • Midcourt</span></div>
+        <p>S-sorry, everyone! I rushed my foot again—</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>Before I can step in, Nastya jogs out of the goalbox, stops two inches too close to Nara, and stares at her without blinking.</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [neutral]</span><span class="loc">Northstar Gym • Midcourt</span></div>
+        <p>Your breathing indicates elevated panic. Panic is an uninvited guest in the house of precision. Do not open the door.</p>
+      </div>
+      <div class="beat nara">
+        <div class="beat-top"><span class="speaker">Nara Giannini [tired]</span><span class="loc">Northstar Gym • Midcourt</span></div>
+        <p>Eh—?! Y-yes, Nastya!! I’m sorry—wait, I’ll stop opening the door!!</p>
+      </div>
+      <div class="beat gio">
+        <div class="beat-top"><span class="speaker">Giovanna Soares [fired_up]</span><span class="loc">Northstar Gym • Sideline</span></div>
+        <p>Aaah! You’re scaring her, fortune cookie! Just say “shake it off” like a normal captain!</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [serious]</span><span class="loc">Northstar Gym • Midcourt</span></div>
+        <p>…Wait.</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Midcourt</span></div>
+        <p>Nastya reaches into her shorts pocket and pulls out a neatly folded index card, squinting down at her own handwriting.</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [tired]</span><span class="loc">Northstar Gym • Midcourt</span></div>
+        <p>The article said “acknowledge anxiety without validating defeat.” Was my phrasing incorrect?</p>
+      </div>
+      <div class="beat sofia">
+        <div class="beat-top"><span class="speaker">Sofia Varga [neutral]</span><span class="loc">Northstar Gym • Water Cooler</span></div>
+        <p>Put the card away, FifthShadow. Just hand her a water bottle.</p>
+      </div>
+
+      <div class="decision">
+        <div class="decision-label">Player Decision:</div>
+        <p>&gt; Hide a grin—she’s genuinely trying to figure out how to lead, index cards and all. (+5 Morale)</p>
+        <p>&gt; “Keep it to two words next time, Captain. ‘Next play’ works fine.” (+4 Morale)</p>
+      </div>
+    </div>
+
+    <div class="scene">
+      <div class="scene-header skit">
+        <div class="scene-meta">SHORT SKIT 3 • WEEK 3 | Week 3 • Grassroots Reality Check (11 beats)</div>
+        <h2>Behind the Iron Gate</h2>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Upscale Street • Dusk</span></div>
+        <p>Rough week. Mara spent half of practice snapping at Nara and mocking everyone’s touches. Walking toward the station afterward, I see Nastya standing quietly outside a tall iron gate while Mara disappears up the driveway without looking back.</p>
+      </div>
+      <div class="beat coach">
+        <div class="beat-top"><span class="speaker">Coach</span><span class="loc">Iron Gate • Dusk</span></div>
+        <p>Next-door neighbors, right? Look—you don’t care about her money, and she treats the squad like dirt. Why do you still wait for her after practice?</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [neutral]</span><span class="loc">Iron Gate • Dusk</span></div>
+        <p>She forgets to lock the side latch when nobody’s home.</p>
+      </div>
+      <div class="beat coach">
+        <div class="beat-top"><span class="speaker">Coach</span><span class="loc">Iron Gate • Dusk</span></div>
+        <p>That’s it?</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [serious]</span><span class="loc">Iron Gate • Dusk</span></div>
+        <p>Three years ago, I still wore fingerless wraps and muttered lore lines at the corner store. Older kids kicked my bag into the gutter and called me a freak.</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Iron Gate • Dusk</span></div>
+        <p>Nastya rests one hand on the cold iron bar, staring straight ahead.</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [neutral]</span><span class="loc">Iron Gate • Dusk</span></div>
+        <p>Mara walked out in her crisp school blazer and tore them apart until they ran down the block. Didn’t say a word to me—just threw my bag at my chest.</p>
+      </div>
+      <div class="beat coach">
+        <div class="beat-top"><span class="speaker">Coach</span><span class="loc">Iron Gate • Dusk</span></div>
+        <p>She actually stood up for you?</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [tired]</span><span class="loc">Iron Gate • Dusk</span></div>
+        <p>She said: “If you’re going to act weird next door to my house, at least stop letting idiots push you around.” Then she left the side gate open so I could sit in the shade when things got loud.</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Iron Gate • Dusk</span></div>
+        <p>The driveway lights flick on inside an empty house. For the first time, Mara’s nastiness makes a little more sense—and Nastya’s stubbornness does too.</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [neutral]</span><span class="loc">Iron Gate • Dusk</span></div>
+        <p>She’s awful right now. Still not leaving her outside alone.</p>
+      </div>
+
+      <div class="decision">
+        <div class="decision-label">Player Decision:</div>
+        <p>&gt; Nod quietly—loyalty like that is worth more than loud speeches. (+5 Morale)</p>
+        <p>&gt; “Just don’t let her drag the locker room down while you wait for her to catch up.” (+4 Morale)</p>
+      </div>
+    </div>
+
+    <div class="scene">
+      <div class="scene-header skit">
+        <div class="scene-meta">SHORT SKIT 4 • WEEK 4 | Week 4 • Grassroots Finale Week (16 beats)</div>
+        <h2>Word Jam</h2>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Full-Press Scrimmage</span></div>
+        <p>Grassroots Finale dress rehearsal. Five high-tempo attackers swarm our half, rotating fast across the arc.</p>
+      </div>
+      <div class="beat sofia">
+        <div class="beat-top"><span class="speaker">Sofia Varga [serious]</span><span class="loc">Northstar Gym • Defensive Arc</span></div>
+        <p>Who’s got the runner, Nastya?! Call the switch!</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>Sneakers squeaking, Gio yelling from the wing, Nara waving for an outlet—Nastya tracks the ball, opens her mouth to yell, and stalls out trying to shape the warning.</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [tired]</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>The—the tide breaks on the—no, the iron gate—!</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Defensive Arc</span></div>
+        <p>Both Sofia and Mara stay with the ball-carrier, waiting on a call that never makes sense—and an unmarked forward slips straight into the back-post gap. Goal.</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>Next kick-in, same rapid switch. Nastya freezes a half-second longer, staring wide-eyed at the seam—second unmarked tap-in.</p>
+      </div>
+      <div class="beat gio">
+        <div class="beat-top"><span class="speaker">Giovanna Soares [fired_up]</span><span class="loc">Northstar Gym • Center Court</span></div>
+        <p>WHAT IRON GATE?! JUST TALK LIKE A PERSON FOR FIVE SECONDS, NASTYA!!</p>
+      </div>
+      <div class="beat mara">
+        <div class="beat-top"><span class="speaker">Mara Laurent [serious]</span><span class="loc">Northstar Gym • Box Edge</span></div>
+        <p>Speaking in riddles doesn’t make you smart when we’re conceding for free.</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>Nastya doesn’t argue. Her shoulders go rigid, her face empties out completely—and she turns her back to the court to pick the ball out of the net.</p>
+      </div>
+      <div class="beat nara">
+        <div class="beat-top"><span class="speaker">Nara Giannini [sad]</span><span class="loc">Northstar Gym • Midcourt</span></div>
+        <p>G-Gio, stop—she was trying to—</p>
+      </div>
+      <div class="beat gio">
+        <div class="beat-top"><span class="speaker">Giovanna Soares [serious]</span><span class="loc">Northstar Gym • Center Court</span></div>
+        <p>I don’t care, Na! Nobody knows what she’s saying when it actually matters!</p>
+      </div>
+      <div class="beat sofia">
+        <div class="beat-top"><span class="speaker">Sofia Varga [fired_up]</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>Shut up, both of you.</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>Sofia grabs a spare towel, marches into the box beside Nastya, and glares the forwards quiet. Nastya doesn’t look at anyone—just pulls her keeper gloves tighter around her wrists.</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [sad]</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>…Words jam when it moves fast.</p>
+      </div>
+      <div class="beat coach">
+        <div class="beat-top"><span class="speaker">Coach</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>Alright—water break. Everybody off the floor for five.</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Touchline</span></div>
+        <p>Looking back at the goalbox, Nastya hasn’t moved an inch—sitting dead silent against the post while Sofia stands guard beside her.</p>
+      </div>
+
+      <div class="decision">
+        <div class="decision-label">Player Decision:</div>
+        <p>&gt; Give her space first—shouting at a kid whose brain just locked up won’t unlock it. (+4 Morale)</p>
+        <p>&gt; Jot a hard note on the pad: stop asking for riddles, drill plain emergency calls Monday. (+4 Morale)</p>
+      </div>
+    </div>
+
+    <div class="scene">
+      <div class="scene-header">
+        <div class="scene-meta">CHAPTER 2 • REGIONAL CONTENDERS | Week 5 • Entering Regional Contenders (12 beats)</div>
+        <h2>Silent Box</h2>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Week 5 Prep</span></div>
+        <p>Regionals arrive with the mid-season checkpoint breathing down our necks. After last week’s blowup, Nastya solves the problem the only way she knows how: she stops talking completely.</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Defensive Arc</span></div>
+        <p>Full-court press drill. Nastya makes four absurd diving saves—zero winces, zero callouts. On the fifth attack, Mara drops back expecting a call on her blind side.</p>
+      </div>
+      <div class="beat mara">
+        <div class="beat-top"><span class="speaker">Mara Laurent [tired]</span><span class="loc">Northstar Gym • Wing</span></div>
+        <p>Hey—left or right, Nastya?!</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>Nastya gives one stiff, silent wave of a glove. Mara reads it backwards, leaves the central lane wide open, and the shot whistles past Nastya’s ear into the corner.</p>
+      </div>
+      <div class="beat gio">
+        <div class="beat-top"><span class="speaker">Giovanna Soares [tired]</span><span class="loc">Northstar Gym • Midcourt</span></div>
+        <p>She didn’t even open her mouth! Are we playing charades now?!</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [neutral]</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>I pointed left. Next time I’ll stop the shot myself.</p>
+      </div>
+      <div class="beat sofia">
+        <div class="beat-top"><span class="speaker">Sofia Varga [serious]</span><span class="loc">Northstar Gym • Defensive Arc</span></div>
+        <p>You can’t save two-on-ones forever, Nastya.</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Coach’s Office</span></div>
+        <p>After practice, Amelia drops my clipboard straight onto the desk with a sharp slap.</p>
+      </div>
+      <div class="beat amelia">
+        <div class="beat-top"><span class="speaker">Amelia</span><span class="loc">Northstar Gym • Coach’s Office</span></div>
+        <p>Zero verbal callouts in forty minutes. She’s trying to carry every counter on reflexes so she never has to say a word.</p>
+      </div>
+      <div class="beat coach">
+        <div class="beat-top"><span class="speaker">Coach</span><span class="loc">Northstar Gym • Coach’s Office</span></div>
+        <p>At least she isn’t starting fights in the locker room. She locks up when five people yell at once.</p>
+      </div>
+      <div class="beat amelia">
+        <div class="beat-top"><span class="speaker">Amelia</span><span class="loc">Northstar Gym • Coach’s Office</span></div>
+        <p>You picked a quiet captain so you wouldn’t have to manage loud kids, Míster. Now you’ve got a twelve-year-old swallowing the whole pitch alone—just like you’ve spent eighteen months hiding behind that stopwatch instead of talking to anybody.</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Capital Apartment • Night</span></div>
+        <p>Rubbing liniment into my bad knee at midnight, Amelia’s voice won’t leave the room. I’ve been hiding behind silence since that tunnel fight—and now I’m watching my keeper do the exact same thing inside a six-meter box.</p>
+      </div>
+
+      <div class="decision">
+        <div class="decision-label">Player Decision:</div>
+        <p>&gt; “Amelia nailed it. Take the pressure off her sounding deep—teach her plain, fast commands.” (+5 Morale)</p>
+        <p>&gt; “Survive the checkpoint on grit first, then pull her out of that goalbox.” (+5 Morale)</p>
+      </div>
+    </div>
+
+    <div class="scene">
+      <div class="scene-header">
+        <div class="scene-meta">CHAPTER 3 • MID-SEASON BREAKTHROUGH | Week 7 • Post-Checkpoint Turning Point (20 beats)</div>
+        <h2>One-Word Calls</h2>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • 5:35 PM (Post-Practice)</span></div>
+        <p>We scraped past the mid-season checkpoint purely on Nastya’s gloves and ugly last-ditch blocks. After practice, while the other four collect cones, I walk straight into the goalbox beside Nastya.</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [tired]</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>If it’s about the second goal Sunday, I misjudged the bounce. I’ll do extra dives.</p>
+      </div>
+      <div class="beat coach">
+        <div class="beat-top"><span class="speaker">Coach</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>Sit down on the ball bag a second. That’s on me, Abramovic.</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [neutral]</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>…You didn’t miss the save.</p>
+      </div>
+      <div class="beat coach">
+        <div class="beat-top"><span class="speaker">Coach</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>No, I picked you hoping for an easy, quiet captain because I’ve spent eighteen months hiding behind silence myself after getting booted out of the pros. That wasn’t fair to you.</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>Nastya stares at the worn leather on her thumbs for a long beat.</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [sad]</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>…When play moves fast, full sentences jam in my head. If I use a metaphor, nobody understands. If I just bark one blunt word, it sounds rude. Or stupid.</p>
+      </div>
+      <div class="beat coach">
+        <div class="beat-top"><span class="speaker">Coach</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>On a futsal court, nobody wants poetry, Captain. One blunt word beats five pretty ones every time.</p>
+      </div>
+      <div class="beat coach">
+        <div class="beat-top"><span class="speaker">Coach</span><span class="loc">Northstar Gym • Center Court</span></div>
+        <p>Hey—everybody back in! Flying-keeper drill. Nastya steps out past halfway as our fifth attacker. Rule one: no metaphors, no full sentences—only one-word calls. Step, drop, switch, mine. Got it?</p>
+      </div>
+      <div class="beat gio">
+        <div class="beat-top"><span class="speaker">Giovanna Soares [happy]</span><span class="loc">Northstar Gym • Wing</span></div>
+        <p>Wait—Nastya’s playing outfield?! Don’t trip over the ball, Keeper~</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Center Court</span></div>
+        <p>First rep. Nastya steps out cleanly, leaving her goal empty behind Sofia and Nara. Two pressers jump; Nastya sees the runner slipping behind Nara, panics slightly, and whispers “Switch…” way too soft.</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Center Court</span></div>
+        <p>The runner cruises into the open lane and rolls it into the empty net.</p>
+      </div>
+      <div class="beat sofia">
+        <div class="beat-top"><span class="speaker">Sofia Varga [serious]</span><span class="loc">Northstar Gym • Defensive Arc</span></div>
+        <p>Louder, FifthShadow. I can’t read lips from halfway.</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Center Court</span></div>
+        <p>Nastya inhales slowly, drops her shoulders, and taps the ball back in.</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Midcourt</span></div>
+        <p>Second rep. Same overload—Nastya drives past halfway, spots the weak-side cut early, plants her heels, and bellows across the rafters:</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [fired_up]</span><span class="loc">Northstar Gym • Midcourt</span></div>
+        <p>“MARA—DROP! SOFIA—STEP!”</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Midcourt</span></div>
+        <p>The whole gym blinks at the sheer volume. Mara drops cleanly without thinking, picks off the pass, and feeds Giovanna wide for an easy finish.</p>
+      </div>
+      <div class="beat gio">
+        <div class="beat-top"><span class="speaker">Giovanna Soares [happy]</span><span class="loc">Northstar Gym • Wing</span></div>
+        <p>WHOA?! Okay, loud Keeper—do THAT again!!</p>
+      </div>
+      <div class="beat mara">
+        <div class="beat-top"><span class="speaker">Mara Laurent [neutral]</span><span class="loc">Northstar Gym • Box Edge</span></div>
+        <p>…Finally. I could actually hear you.</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [happy]</span><span class="loc">Northstar Gym • Midcourt</span></div>
+        <p>…My throat hurts.</p>
+      </div>
+
+      <div class="decision">
+        <div class="decision-label">Player Decision:</div>
+        <p>&gt; Toss her a water bottle—“Loud, blunt, and clear. That’s your voice, Captain.” (+7 Morale)</p>
+        <p>&gt; Let them run it again—watching Nastya leave her line with four teammates covering her back is worth the noise. (+6 Morale)</p>
+      </div>
+    </div>
+
+    <div class="scene">
+      <div class="scene-header skit">
+        <div class="scene-meta">SHORT SKIT 5 • WEEK 9 | Week 9 • National Championship Stage (11 beats)</div>
+        <h2>Thermos Tea &amp; Tape</h2>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Nationals Prep</span></div>
+        <p>Nationals are underway. Cold evening rain outside, and Nastya sits on the bench pouring steaming honey-lemon tea from an old steel thermos into paper cups for the squad.</p>
+      </div>
+      <div class="beat nara">
+        <div class="beat-top"><span class="speaker">Nara Giannini [happy]</span><span class="loc">Northstar Gym • Bench</span></div>
+        <p>Mm… this is so warm, Nastya! Did you make it yourself?</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [neutral]</span><span class="loc">Northstar Gym • Bench</span></div>
+        <p>My grandmother’s recipe. Keeps your vocal cords from cracking.</p>
+      </div>
+      <div class="beat gio">
+        <div class="beat-top"><span class="speaker">Giovanna Soares [happy]</span><span class="loc">Northstar Gym • Bench</span></div>
+        <p>Speaking of cracking—who’s guarding our blind side tonight, oh great FifthShadow~?</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [neutral]</span><span class="loc">Northstar Gym • Bench</span></div>
+        <p>Their #9 orbits the arc like an impatient satellite.</p>
+      </div>
+      <div class="beat gio">
+        <div class="beat-top"><span class="speaker">Giovanna Soares [tired]</span><span class="loc">Northstar Gym • Bench</span></div>
+        <p>Aaaand we’re back on space riddles! English, Cap!</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [happy]</span><span class="loc">Northstar Gym • Bench</span></div>
+        <p>She drifts left before shooting. Sofia, push her right.</p>
+      </div>
+      <div class="beat sofia">
+        <div class="beat-top"><span class="speaker">Sofia Varga [neutral]</span><span class="loc">Northstar Gym • Bench</span></div>
+        <p>Copy.</p>
+      </div>
+      <div class="beat mara">
+        <div class="beat-top"><span class="speaker">Mara Laurent [neutral]</span><span class="loc">Northstar Gym • Bench</span></div>
+        <p>Here—wrap your knuckles before warmups. Don’t bust your fingers before Sunday, weirdo.</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Bench</span></div>
+        <p>Mara tosses a roll of athletic tape onto Nastya’s knee without looking up—zero venom, just gruff next-door habit. Nastya catches it cleanly and smiles half a millimeter.</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [neutral]</span><span class="loc">Northstar Gym • Bench</span></div>
+        <p>I threw out the index cards, by the way.</p>
+      </div>
+
+      <div class="decision">
+        <div class="decision-label">Player Decision:</div>
+        <p>&gt; Take a paper cup from the thermos—half weird, half sharp, and all captain. (+5 Morale)</p>
+        <p>&gt; “Alright, satellites and shadows—warmups start in two.” (+5 Morale)</p>
+      </div>
+    </div>
+
+    <div class="scene">
+      <div class="scene-header skit">
+        <div class="scene-meta">SHORT SKIT 6 • WEEK 11 | Week 11 • National Semi-Final Week (10 beats)</div>
+        <h2>Leaving the Goal Line</h2>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Semi-Final Prep</span></div>
+        <p>National Semi-Final week. Closing drill practicing our emergency flying-keeper power play—Nastya pushing high to create a five-on-four overload while Nara and Sofia cover behind her.</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [fired_up]</span><span class="loc">Northstar Gym • Midcourt</span></div>
+        <p>“NARA—WIDE! SOFIA—HOLD!”</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Defensive Arc</span></div>
+        <p>Clean wall pass, sharp rotation—then an opponent rips a deflected shot straight into Nastya’s ribs as she sprints back toward the post.</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>Nastya smothers the rebound, freezes for half a second—the old version of her would’ve swallowed the bruise and stayed silent.</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [tired]</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>…Time. Ribs sting. Tape?</p>
+      </div>
+      <div class="beat sofia">
+        <div class="beat-top"><span class="speaker">Sofia Varga [serious]</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>Finally speaking up. Sit down a minute.</p>
+      </div>
+      <div class="beat gio">
+        <div class="beat-top"><span class="speaker">Giovanna Soares [tired]</span><span class="loc">Northstar Gym • Wing</span></div>
+        <p>Whoa, easy there—we need those hands on Sunday, Cap!</p>
+      </div>
+      <div class="beat mara">
+        <div class="beat-top"><span class="speaker">Mara Laurent [neutral]</span><span class="loc">Northstar Gym • Box Edge</span></div>
+        <p>Take five. Nara and I can run finishing reps without kicking at your ribs.</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [happy]</span><span class="loc">Northstar Gym • Goalbox</span></div>
+        <p>…Two minutes is enough. Keep covering the back post.</p>
+      </div>
+      <div class="beat amelia">
+        <div class="beat-top"><span class="speaker">Amelia</span><span class="loc">Northstar Gym • Sideline</span></div>
+        <p>She actually asked for tape instead of bleeding silently in the corner. Progress, Míster.</p>
+      </div>
+
+      <div class="decision">
+        <div class="decision-label">Player Decision:</div>
+        <p>&gt; Let Sofia tape her up cleanly—trusting your squad means letting them take care of you too. (+6 Morale)</p>
+        <p>&gt; Blow the whistle for finishing reps—“Two minutes, Captain. We’ve got your back.” (+6 Morale)</p>
+      </div>
+    </div>
+
+    <div class="scene">
+      <div class="scene-header">
+        <div class="scene-meta">CHAPTER 4 • GRAND FINALE | Week 12 • Grand Masters Finale (14 beats)</div>
+        <h2>The Fifth Shadow Steps Out</h2>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Grand Masters Arena • Locker Room</span></div>
+        <p>Grand Masters Finale. Real Crown’s scouting report is built to suffocate our outfield four—betting our quiet goalkeeper stays glued to her six-meter line all night.</p>
+      </div>
+      <div class="beat coach">
+        <div class="beat-top"><span class="speaker">Coach</span><span class="loc">Grand Masters Arena • Locker Room</span></div>
+        <p>They’re banking on you staying pinned in the box, Captain. Your call.</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Grand Masters Arena • Locker Room</span></div>
+        <p>Nastya straps her gloves tight, steps into the center of the room, and looks straight at each teammate—no index cards, no tangled metaphors.</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [serious]</span><span class="loc">Grand Masters Arena • Locker Room</span></div>
+        <p>Sofia: hold the center lane. When I step out, you take my post.</p>
+      </div>
+      <div class="beat sofia">
+        <div class="beat-top"><span class="speaker">Sofia Varga [happy]</span><span class="loc">Grand Masters Arena • Locker Room</span></div>
+        <p>Locked in.</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [neutral]</span><span class="loc">Grand Masters Arena • Locker Room</span></div>
+        <p>Nara: show short when they trap the wing. One touch back to me.</p>
+      </div>
+      <div class="beat nara">
+        <div class="beat-top"><span class="speaker">Nara Giannini [happy]</span><span class="loc">Grand Masters Arena • Locker Room</span></div>
+        <p>Right behind you, Nastya!</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [neutral]</span><span class="loc">Grand Masters Arena • Locker Room</span></div>
+        <p>Giovanna, Mara: pin their backline wide. Don’t drop unless I yell “Drop.”</p>
+      </div>
+      <div class="beat gio">
+        <div class="beat-top"><span class="speaker">Giovanna Soares [fired_up]</span><span class="loc">Grand Masters Arena • Locker Room</span></div>
+        <p>Loud and clear, Cap! Just feed us when you step out!</p>
+      </div>
+      <div class="beat mara">
+        <div class="beat-top"><span class="speaker">Mara Laurent [serious]</span><span class="loc">Grand Masters Arena • Tunnel</span></div>
+        <p>Don’t leave the net open for free, weirdo.</p>
+      </div>
+      <div class="beat nastya">
+        <div class="beat-top"><span class="speaker">Nastya Abramovic [happy]</span><span class="loc">Grand Masters Arena • Tunnel</span></div>
+        <p>The fifth shadow never sleeps. …And stop missing the back post.</p>
+      </div>
+      <div class="beat sofia">
+        <div class="beat-top"><span class="speaker">Sofia Varga [happy]</span><span class="loc">Grand Masters Arena • Tunnel</span></div>
+        <p>Seams are tight, FifthShadow.</p>
+      </div>
+      <div class="beat amelia">
+        <div class="beat-top"><span class="speaker">Amelia</span><span class="loc">Grand Masters Arena • Tunnel</span></div>
+        <p>Not bad for “no drama,” Míster. Ready?</p>
+      </div>
+      <div class="beat narrator">
+        <div class="beat-top"><span class="speaker">Coach (Narrator)</span><span class="loc">Grand Masters Arena • Court Entrance</span></div>
+        <p>Twelve weeks ago I hid behind a stopwatch and hoped a quiet kid would keep the peace. Tonight she steps out from the goal line with four teammates right beside her—and neither of us is hiding anymore.</p>
+      </div>
+
+      <div class="decision">
+        <div class="decision-label">Player Decision:</div>
+        <p>&gt; Send Nastya and the starting five onto the Grand Masters floor! (+8 Morale)</p>
+        <p>&gt; Tap the armband on her sleeve—“Plain words and loud calls, Captain. Lead them out.” (+8 Morale)</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

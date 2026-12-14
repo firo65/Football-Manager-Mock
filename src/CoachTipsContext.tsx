@@ -50,6 +50,7 @@ interface CoachTipsContextValue {
   dismissHint: (hintId: string) => void;
   setTipsEnabled: (enabled: boolean) => void;
   resetHints: () => void;
+  clearDismissedHints: () => void;
   isGuideOpen: boolean;
   guideSection: GuideTabId;
   setGuideSection: (section: GuideTabId) => void;
@@ -66,6 +67,7 @@ const FALLBACK_CONTEXT: CoachTipsContextValue = {
   dismissHint: noop,
   setTipsEnabled: noop,
   resetHints: noop,
+  clearDismissedHints: noop,
   isGuideOpen: false,
   guideSection: 'loop',
   setGuideSection: noop,
@@ -112,6 +114,12 @@ export function CoachTipsProvider({ children }: { children: ReactNode }) {
     setStored({ tipsEnabled: true, dismissedIds: [] });
   }, []);
 
+  const clearDismissedHints = useCallback(() => {
+    setStored((prev) =>
+      prev.dismissedIds.length === 0 ? prev : { ...prev, dismissedIds: [] }
+    );
+  }, []);
+
   const openGuide = useCallback((section?: GuideTabId) => {
     if (section) {
       setGuideSection(section);
@@ -132,6 +140,7 @@ export function CoachTipsProvider({ children }: { children: ReactNode }) {
         dismissHint,
         setTipsEnabled,
         resetHints,
+        clearDismissedHints,
         isGuideOpen,
         guideSection,
         setGuideSection,

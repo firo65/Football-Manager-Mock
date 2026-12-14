@@ -10,6 +10,15 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+trailer-captures/
+Sofia_Video/
+trailer*.mp4
+idol-manager-sim-itch*.zip
+src/characters/**/*.mov
+src/characters/**/*.mp4
+src/characters/**/*.kra
+src/characters/**/*.png
+src/characters/**/*.png~
 *.local
 
 # Editor directories and files

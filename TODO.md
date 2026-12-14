@@ -1,5 +1,7 @@
 # Northstar Futsal 5 — TODO & Roadmap
 
+> **v1.0 Release Scope:** Core campaign loop, all 5 captain story routes, 2D live court, OST audio/jukebox, fixture shuffling, court conditions, ErrorBoundary, and compressed WebP bundle are release-ready. The optional enhancements below (Legacy Sparks carryover, Coach Pick camp indicators, Tier 1–2 extra expressions, and remaining 2.5D `.webm` sprite animations) are deferred to **v1.1**.
+
 ---
 
 ## Part A: Casual Accessibility Improvements (Inspired by *Uma Musume*, *Blue Lock PWC*, *Idoly Pride*)
@@ -53,3 +55,69 @@ Right now only plain flat character images are available, without separated `.ps
 - **Phase 3 — Native Live2D `.moc3` Swap**
   1. Install `pixi.js` + `pixi-live2d-display` (and Live2D Cubism Core runtime).
   2. Drop exported `public/live2d/<avatarKey>/<model>.model3.json` rigs into the project; `CharacterStage.tsx` automatically upgrades matching characters to full Live2D while keeping Phase 1/2 avatars working seamlessly alongside them.
+
+---
+
+## Part C: Giovanna Route Polish Notes (`src/story/giovannaStory.ts`)
+
+- [x] **Chapter 3 (`story_gio_ch3_turning_point`):** Replace the 18-year-old opponent (Elena) with a **14-year-old prospect** so the 1v1 matchup feels fair and grounded.
+- [x] **Chapter 2 (`story_gio_ch2_clash`):** Rework Giovanna's line *"All adults are the exact same"* so it doesn't contradict how much her dad dotes on her.
+
+---
+
+## Part D: Character Expression Expansion & Sprite Coverage (Next Session)
+
+Expand `CharacterExpression` (`src/types.ts`) beyond the current 6 states (`neutral`, `happy`, `fired_up`, `serious`, `tired`, `sad`) with clean sprite fallbacks in `src/components/CharacterStage.tsx` and update matching beats across `src/story/*.ts` and `src/dialogueEngine.ts`.
+
+### Tier 1 — High-Impact New Expressions
+- [ ] **`curious`** *(head tilt / raised brow / thinking)* — scouting questions, radio-drama/bookstore chats, spotting Coach's new sneakers, Nastya observant lines.
+- [ ] **`flustered`** *(widened eyes, light blush — replaces `tired`/`serious` on startled stammers)* — Nara startled (`"Ah—M-Míster?!"`, `"What?! M-me?!"`) and Giovanna caught off-guard (`"M-Míster?! You're early!"`, `"my hair's a mess!"`).
+- [ ] **`smug`** *(half-grin / cocky smirk — separates teasing/arrogance from `happy`)* — Giovanna taunts (`"Wake me up when someone tries"`, Facebook quote quip) and Mara boasts (`"Take notes before Monday"`).
+- [ ] **`annoyed`** *(side-eye / flat brow — separates mild scolding & eye-rolls from `serious`/`fired_up` rage)* — Sofia (`"It's 5:03, Míster"`), Giovanna (`"Yeeees, Míster~"`), Mara (`"Don't apologize, fix it"`).
+
+### Tier 2 — Optional Emotional Climax Variations
+- [ ] **`surprised`** *(wide eyes / sudden reaction)* — Amelia hugging Mara, sudden arrivals/lineup calls.
+- [ ] **`relieved`** *(exhale / soft guard-down smile)* — Sofia handing snacks/tape (`"...Here."`), Giovanna after 1v1 lesson, Nara completing a dribble turn.
+- [ ] **`guilty`** *(averted gaze / hesitation — lighter than `sad` crying)* — Mara hesitating before breaking down, post-argument regret beats.
+
+### Existing Expression Asset Gaps to Fill / Separate (Tomorrow's TODO)
+- [ ] **Remaining PNG & 2.5D WebM Gaps:** Optionally split separate `serious` PNGs for Nara/Sofia (+ `sad` PNG for Sofia), and animate the new static HD expression PNGs (`Giovanna`, `Nara`, `Mara`, `Sofia`, `Nastya`) + Amelia's idle & expressions into 2.5D WebMs.
+- [x] **Mara (`avatar_aoyama_def`):** Static HD sprites wired (`serious`, `fired_up`, `sad`, `confused`, `surprised`). *(2.5D WebMs for these 5 expressions queued for later.)*
+- [x] **Nara (`avatar_silva_fwd`):** Dedicated `sad`, `confused`, and `surprised` HD sprites wired (`Narasadhd.png`, `naraconfusedhd.png`, `narasurprisedhd.png`). *(Optionally split `serious` from `fired_up` and animate into 2.5D WebMs later.)*
+- [x] **Giovanna (`avatar_vance_fwd`):** Dedicated `happy`, `confused`, and `surprised` HD sprites wired (`giovannahappyhd.png`, `giovannaconfusedhd.png`, `giovannasurprisedhd.png`). *(2.5D WebMs for these 3 expressions queued for later.)*
+- [x] **Sofia (`avatar_sofia_def`):** `confused` and `surprised` HD sprites wired (`sofiaconfusedhd.png`, `sofiasurprisedhd.png`). *(Optionally add dedicated `sad` / separate `serious` and animate into 2.5D WebMs later.)*
+- [x] **Nastya (`avatar_lindqvist_gk`):** Static emotion PNGs wired (`neutral`, `happy`, `sad`, `tired`, `confused`, `surprised`) + animated idle (`nastyaidle_transparent.webm`). *(2.5D WebM animation for the 5 new expressions queued for tomorrow.)*
+
+---
+
+## Part E: Next Session Notes (Public Web Release & Nastya Route)
+
+- [ ] **Wire Revised Nastya Route (`rutas/nastya_story_draft.html`):**
+  - Implement `src/story/nastyaStory.ts` from the revised 10-scene draft (`rutas/nastya_story_draft.html` — includes `Míster` voice consistency, Lindqvist #1 peg nod, distinct Skit 4 film-session beat, compressed panic fragments, and `confused`/`surprised` sprite beats).
+  - Register `'player_05'` in `src/story/routeRegistry.ts` (`getActiveRouteInfo` + `resolveRouteCaptainId`), add Nastya as selectable in `src/components/CaptainSelectScreen.tsx`, and add `'player_05'` to `CAPTAIN_TROPHY_ROUTES` in `src/components/HomeScreen.tsx`.
+  - *(Note: Nastya doesn't have a dedicated `fired_up` asset yet — Skit 6 and Ch. 3 were set to `serious`, or add a `fired_up` portrait before wiring.)*
+- [ ] **Web Optimization (Step 2 of itch.io Roadmap):**
+  - Convert/resize `7–17 MB` HD PNGs in `src/characters/` to compressed transparent WebPs (`~361 MB` `dist/` target reduction) and lazy-load heavy chunks (`Futsal2DPitch`, story scripts).
+- [ ] **OST Audio Manager (Step 3 of itch.io Roadmap):**
+  - Build scene-aware BGM player with volume/mute controls in `GameSettingsContext.tsx` and automatic BGM volume ducking whenever story/micro-skit overlays are active.
+
+---
+
+## Part F: Visibility & QoL Polish
+
+- [x] **Surface Squad Chemistry / Sync in UI (`src/components/UmaCommandStage.tsx`):**
+  - Add a compact **Sync / Chemistry** indicator on Matchday (showing the live score from `computeSquadCirculationChemistry` plus a tooltip listing active bonds like Gio↔Nara, Sofia↔Nastya, and any active rivalry friction).
+- [x] **Quick Audio Controls in Top Bar (`src/components/TopHeader.tsx`):**
+  - Add a quick mute/unmute toggle right in `TopHeader` and a subtle indicator badge on the Jukebox (`Disc3`) button when **Jukebox Override** (`manualTrackId !== null`) is active.
+- [ ] **Visual Novel Auto-Advance & Safe Chapter Skip (`src/components/StoryConversationCanvas.tsx`):**
+  - [x] Add an **Auto-Advance** toggle for hands-free chapter reading.
+  - [ ] Guard chapter **Skip** with a quick confirm (or "Skip to next choice") so players don't accidentally skip an entire scene in one click.
+- [ ] **2D Match Playback Pause & Chemistry Cue (`src/components/Futsal2DPitch.tsx`):**
+  - Add a **Pause / Resume** control during live 2D halves and subtle pass/link visual cues when high-chemistry teammates pull off 1–2s or third-man rotations.
+- [ ] **Clickable Season Schedule / Cutline Peek (`src/components/TopHeader.tsx`):**
+  - Make the `PTS` pill clickable to pop open a compact season schedule & checkpoint overview (Week 6 `9+ PTS` cut, Week 11 `18+ PTS` / semi-final, Week 12 finale).
+
+  For when usage comes back on Dec 3
+
+  -Make Sofia's height 155cm
+  -Update the itch.io zip

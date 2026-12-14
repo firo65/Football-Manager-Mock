@@ -1,0 +1,526 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><title>Northstar Futsal — Game Over & Elimination Stories</title><style>
+  :root {
+    --bg: #ffffff;
+    --text: #1f2430;
+    --muted: #6c7587;
+    --border: #dfe4ec;
+    --narrator: #8c96a5;
+    --narrator-bg: #f1f3f6;
+    --gio: #c92a54;
+    --gio-bg: #fff8fa;
+    --mara: #6c3dc1;
+    --mara-bg: #faf7ff;
+    --sofia: #0c8599;
+    --sofia-bg: #f3fbfd;
+    --nara: #2b8a3e;
+    --nara-bg: #f4fbf6;
+    --nastya: #1c7ed6;
+    --nastya-bg: #f2f7fd;
+    --coach: #364fc7;
+    --coach-bg: #f5f7ff;
+    --amelia: #d97706;
+    --amelia-bg: #fffbf2;
+  }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body {
+    margin: 0; padding: 24px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text); background: #f5f7fa; font-size: 13px; line-height: 1.45;
+  }
+  .page {
+    max-width: 860px; margin: 0 auto 24px auto; background: #ffffff;
+    padding: 36px 40px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  }
+  .hero {
+    background: #171d29; color: #ffffff; border: 3px solid #d97706;
+    padding: 20px 24px; margin-bottom: 22px;
+  }
+  .hero-kicker { color: #fde68a; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
+  .hero h1 { margin: 0 0 6px 0; font-size: 22px; font-weight: 800; }
+  .hero p { margin: 0; color: #e6e8f2; font-size: 12px; }
+  .captain-section { margin-top: 28px; }
+  .captain-banner {
+    background: #1e2430; color: #f8fafc; padding: 10px 14px;
+    font-size: 14px; font-weight: 800; border-left: 5px solid #fde68a; margin-bottom: 14px;
+  }
+  .scene-card { border: 1px solid var(--border); margin-bottom: 18px; page-break-inside: avoid; }
+  .scene-head {
+    background: #f8fafc; border-bottom: 1px solid var(--border);
+    padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .scene-title { font-weight: 800; font-size: 14px; color: #161e29; }
+  .scene-meta { font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; }
+  .pill { display: inline-block; padding: 2px 7px; font-size: 10px; font-weight: 700; border-radius: 3px; text-transform: uppercase; font-family: ui-monospace, monospace; }
+  .pill-risky { background: #ffe4e6; color: #9f1239; border: 1px solid #fecdd3; }
+  .pill-safe { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+  .pill-mid { background: #ffe4e6; color: #9f1239; border: 1px solid #fecdd3; }
+  .pill-late { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  .beats { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .beat {
+    padding: 8px 11px; border-left: 4px solid var(--border); background: #fff;
+    border-top: 1px solid #f1f3f6; border-right: 1px solid #f1f3f6; border-bottom: 1px solid #f1f3f6;
+  }
+  .beat.gio { border-left-color: var(--gio); background: var(--gio-bg); }
+  .beat.mara { border-left-color: var(--mara); background: var(--mara-bg); }
+  .beat.sofia { border-left-color: var(--sofia); background: var(--sofia-bg); }
+  .beat.nara { border-left-color: var(--nara); background: var(--nara-bg); }
+  .beat.nastya { border-left-color: var(--nastya); background: var(--nastya-bg); }
+  .beat.coach { border-left-color: var(--coach); background: var(--coach-bg); }
+  .beat.amelia { border-left-color: var(--amelia); background: var(--amelia-bg); }
+  .beat.narrator { border-left-color: var(--narrator); background: var(--narrator-bg); font-style: italic; }
+  .beat-top { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px; }
+  .speaker { font-weight: 800; }
+  .loc { color: var(--muted); font-size: 10.5px; }
+  .choices-wrap { margin-top: 4px; display: flex; flex-direction: column; gap: 8px; }
+  .choice-block { border: 1px dashed #cbd5e1; background: #fffdf7; padding: 8px 10px; }
+  .choice-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .choice-label { font-weight: 700; color: #161e29; }
+  .outcome-reward { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .outcome-penalty { background: #ffe4e6; color: #9f1239; border: 1px solid #fda4af; }
+  .outcome-mixed { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+</style></head><body><div class="page">
+  <div class="hero" style="border-color:#e11d48;">
+    <div class="hero-kicker" style="color:#fda4af;">Ending Scenarios • Elimination &amp; Runner-Up</div>
+    <h1>Game Over Stories (8 Total)</h1>
+    <p>Captain-specific aftermath scenes played before the Campaign Summary banner when eliminated at the Mid-Season Cut or falling short in the Late Rounds / Grand Finale.</p>
+  </div><div class="captain-section"><div class="captain-banner">Giovanna Soares (#09 FWD) — 2 Game Over Scenes</div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Peeling Sneakers &amp; Locked Doors</span>
+          <span class="scene-meta"> (gameover_gio_midseason)</span>
+        </div>
+        <span class="pill pill-mid">BAD END • MID-SEASON CUT</span>
+      </div>
+      <div class="beats">
+        
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">Northstar Gym • Darkened Court</span>
+      </div>
+      <div>The board locks the budget folder at noon. Half the gym lights stay off while the girls pack their bags in silence.</div>
+    </div>
+  
+    <div class="beat amelia">
+      <div class="beat-top">
+        <span class="speaker">Amelia</span>
+        <span class="loc">Northstar Gym • Doorway</span>
+      </div>
+      <div>They pulled the funding, Míster. No appeals. I’m sorry.</div>
+    </div>
+  
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>Heh. Guess my Sundays just opened up again, huh Míster?</div>
+    </div>
+  
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>Gio… don’t talk like that. We barely even got started…</div>
+    </div>
+  
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>…Yeah. Thought I could just dribble past everybody and call it a day.</div>
+    </div>
+  
+    <div class="beat coach">
+      <div class="beat-top">
+        <span class="speaker">Coach</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>“That’s on me, Gio. I didn’t get us ready in time.”</div>
+    </div>
+  
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Hallway</span>
+      </div>
+      <div>Shut up, Míster. Take care of that bum knee, alright? Come on, Nara—let’s get out of here before I break a cone.</div>
+    </div>
+  
+      </div>
+    </div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Tape on the Tunnel Floor</span>
+          <span class="scene-meta"> (gameover_gio_late)</span>
+        </div>
+        <span class="pill pill-late">BITTER END • ONE STEP SHORT</span>
+      </div>
+      <div class="beats">
+        
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">National Arena • Tunnel</span>
+      </div>
+      <div>The other side’s cheering bleeds through the concrete wall. Giovanna sits on the metal bench with her shin guards still strapped tight.</div>
+    </div>
+  
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">National Arena • Tunnel</span>
+      </div>
+      <div>…I had that last cutback, Míster. Left foot slipped two inches.</div>
+    </div>
+  
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">National Arena • Tunnel</span>
+      </div>
+      <div>Stop it. You ran both flanks raw all night.</div>
+    </div>
+  
+    <div class="beat coach">
+      <div class="beat-top">
+        <span class="speaker">Coach</span>
+        <span class="loc">National Arena • Tunnel</span>
+      </div>
+      <div>“You carried this team further than anyone thought we’d reach, Captain.”</div>
+    </div>
+  
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">National Arena • Tunnel</span>
+      </div>
+      <div>Don’t give me the consolation speech, Míster. I wore the armband, so I’m taking the loss too.</div>
+    </div>
+  
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">National Arena • Tunnel</span>
+      </div>
+      <div>…Next time, nobody catches me on that last turn. Count on it.</div>
+    </div>
+  
+      </div>
+    </div></div><div class="captain-section"><div class="captain-banner">Nara Giannini (#10 MID) — 2 Game Over Scenes</div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Half-Filled Notebook</span>
+          <span class="scene-meta"> (gameover_nara_midseason)</span>
+        </div>
+        <span class="pill pill-mid">BAD END • MID-SEASON CUT</span>
+      </div>
+      <div class="beats">
+        
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">Northstar Gym • Bleachers</span>
+      </div>
+      <div>Nara sits alone on the bottom bleacher holding her spiral notebook flat against her chest while the notice sits on my desk.</div>
+    </div>
+  
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Bleachers</span>
+      </div>
+      <div>Míster… I’m sorry. If I hadn’t frozen up when they pressed me, if I’d just called the switches louder—</div>
+    </div>
+  
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Bleachers</span>
+      </div>
+      <div>Shut the book, Nara. You’re crushing the spine.</div>
+    </div>
+  
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">Northstar Gym • Bleachers</span>
+      </div>
+      <div>Yeah, knock it off. You’re not taking the blame for all five of us.</div>
+    </div>
+  
+    <div class="beat coach">
+      <div class="beat-top">
+        <span class="speaker">Coach</span>
+        <span class="loc">Northstar Gym • Bleachers</span>
+      </div>
+      <div>“Keep the notes, Na. None of that work was wasted.”</div>
+    </div>
+  
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">Northstar Gym • Hallway</span>
+      </div>
+      <div>…Thank you, Míster. For never yelling at me when I dropped the ball.</div>
+    </div>
+  
+      </div>
+    </div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">The Last Page</span>
+          <span class="scene-meta"> (gameover_nara_late)</span>
+        </div>
+        <span class="pill pill-late">BITTER END • ONE STEP SHORT</span>
+      </div>
+      <div class="beats">
+        
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">National Arena • Locker Room</span>
+      </div>
+      <div>Nobody throws boots or yells after the final whistle. Just quiet breathing and Velcro straps coming undone.</div>
+    </div>
+  
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">National Arena • Locker Room</span>
+      </div>
+      <div>I saw the space behind their defender, Míster… I just didn’t get the pass off fast enough.</div>
+    </div>
+  
+    <div class="beat nastya">
+      <div class="beat-top">
+        <span class="speaker">Nastya Abramovic</span>
+        <span class="loc">National Arena • Locker Room</span>
+      </div>
+      <div>Four strings still played. Nobody walked out.</div>
+    </div>
+  
+    <div class="beat coach">
+      <div class="beat-top">
+        <span class="speaker">Coach</span>
+        <span class="loc">National Arena • Locker Room</span>
+      </div>
+      <div>“You ran the court on the biggest stage we’ve ever seen, Na. Stand up straight.”</div>
+    </div>
+  
+    <div class="beat nara">
+      <div class="beat-top">
+        <span class="speaker">Nara Giannini</span>
+        <span class="loc">National Arena • Locker Room</span>
+      </div>
+      <div>…I’m still scared of losing, Míster. Just not scared of playing anymore.</div>
+    </div>
+  
+      </div>
+    </div></div><div class="captain-section"><div class="captain-banner">Sofia Varga (#04 DEF) — 2 Game Over Scenes</div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Swept Floor, Closed Gym</span>
+          <span class="scene-meta"> (gameover_sofia_midseason)</span>
+        </div>
+        <span class="pill pill-mid">BAD END • MID-SEASON CUT</span>
+      </div>
+      <div class="beats">
+        
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">Northstar Gym • Touchline</span>
+      </div>
+      <div>Even after Amelia locks the office, Sofia stays behind pushing the wide dust broom along the north baseline.</div>
+    </div>
+  
+    <div class="beat coach">
+      <div class="beat-top">
+        <span class="speaker">Coach</span>
+        <span class="loc">Northstar Gym • Touchline</span>
+      </div>
+      <div>“Leave it, Sofia. The board shut the gym down for the season.”</div>
+    </div>
+  
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Touchline</span>
+      </div>
+      <div>Leaving dust on the corner is sloppy, Míster.</div>
+    </div>
+  
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>She leans the broom against the wall, reaches into her coat pocket, and sets one square of 70% dark chocolate on my clipboard.</div>
+    </div>
+  
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">Northstar Gym • Bench</span>
+      </div>
+      <div>You look worse than we do. Don’t crawl back into a kitchen over this, Míster.</div>
+    </div>
+  
+      </div>
+    </div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Red Ribbons Untied</span>
+          <span class="scene-meta"> (gameover_sofia_late)</span>
+        </div>
+        <span class="pill pill-late">BITTER END • ONE STEP SHORT</span>
+      </div>
+      <div class="beats">
+        
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">National Arena • Locker Room</span>
+      </div>
+      <div>Sofia sits with her first-aid roll wrapped around two knuckles, staring at her reflection in the dark locker door.</div>
+    </div>
+  
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">National Arena • Locker Room</span>
+      </div>
+      <div>We held our shape, Míster. Almost.</div>
+    </div>
+  
+    <div class="beat nastya">
+      <div class="beat-top">
+        <span class="speaker">Nastya Abramovic</span>
+        <span class="loc">National Arena • Locker Room</span>
+      </div>
+      <div>The tailor measured twice. Cloth still ran short.</div>
+    </div>
+  
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">National Arena • Locker Room</span>
+      </div>
+      <div>…I know, Nastya. Still hurts more than I expected.</div>
+    </div>
+  
+    <div class="beat sofia">
+      <div class="beat-top">
+        <span class="speaker">Sofia Varga</span>
+        <span class="loc">National Arena • Locker Room</span>
+      </div>
+      <div>Next season, I’m not playing just to avoid breaking, Míster. Keep your whistle ready.</div>
+    </div>
+  
+      </div>
+    </div></div><div class="captain-section"><div class="captain-banner">Mara Laurent (#05 FWD) — 2 Game Over Scenes</div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Idling Sedan Outside</span>
+          <span class="scene-meta"> (gameover_mara_midseason)</span>
+        </div>
+        <span class="pill pill-mid">BAD END • MID-SEASON CUT</span>
+      </div>
+      <div class="beats">
+        
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">Northstar Gym • Front Steps</span>
+      </div>
+      <div>Headlights wait at the curb before the last whistle even fades. Mara slings her designer duffel over one shoulder with a tight jaw.</div>
+    </div>
+  
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">Northstar Gym • Front Steps</span>
+      </div>
+      <div>Whatever. Whole setup was doomed from day one anyway, Míster.</div>
+    </div>
+  
+    <div class="beat nastya">
+      <div class="beat-top">
+        <span class="speaker">Nastya Abramovic</span>
+        <span class="loc">Northstar Gym • Doorway</span>
+      </div>
+      <div>Empty house waits either way, Mara.</div>
+    </div>
+  
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">Northstar Gym • Front Steps</span>
+      </div>
+      <div>…Shut up, Nastya.</div>
+    </div>
+  
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">Northstar Gym • Front Steps</span>
+      </div>
+      <div>She opens the car door, hesitates for half a second looking back at the darkened gym, and slams it shut without another word.</div>
+    </div>
+  
+      </div>
+    </div><div class="scene-card">
+      <div class="scene-head">
+        <div>
+          <span class="scene-title">Chalk Dust on Her Knees</span>
+          <span class="scene-meta"> (gameover_mara_late)</span>
+        </div>
+        <span class="pill pill-late">BITTER END • ONE STEP SHORT</span>
+      </div>
+      <div class="beats">
+        
+    <div class="beat narrator">
+      <div class="beat-top">
+        <span class="speaker">Coach (Narrator)</span>
+        <span class="loc">National Arena • Locker Room</span>
+      </div>
+      <div>Mara sits on the floor next to her scuffed bag, knees covered in court burns, not even bothering to wipe her eyes.</div>
+    </div>
+  
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">National Arena • Locker Room</span>
+      </div>
+      <div>I ran until my calves locked up, Míster… I passed when Gio was open. Why wasn’t it enough?</div>
+    </div>
+  
+    <div class="beat gio">
+      <div class="beat-top">
+        <span class="speaker">Giovanna Soares</span>
+        <span class="loc">National Arena • Locker Room</span>
+      </div>
+      <div>Hey. You didn’t quit on a single ball tonight, Mara.</div>
+    </div>
+  
+    <div class="beat coach">
+      <div class="beat-top">
+        <span class="speaker">Coach</span>
+        <span class="loc">National Arena • Locker Room</span>
+      </div>
+      <div>“You earned every inch of that shirt, Mara. Nobody in this room doubts you.”</div>
+    </div>
+  
+    <div class="beat mara">
+      <div class="beat-top">
+        <span class="speaker">Mara Laurent</span>
+        <span class="loc">National Arena • Locker Room</span>
+      </div>
+      <div>…Don’t disappear after tonight, Míster. Tell me when we’re back on court.</div>
+    </div>
+  
+      </div>
+    </div></div></div></body></html>

@@ -1,22 +1,26 @@
 import { useState } from 'react';
 import { AlertTriangle, Calendar, Crown } from 'lucide-react';
 import {
+  localizeMoodLabel,
+  localizePositionShort,
+  localizeTrait,
+  tr,
+  useLanguage,
+} from '../i18n';
+import {
   calculatePlayerPositionalRating,
   getPlayerConditionSummary,
   getPlayerTraitProgress,
   normalizePosition,
 } from '../simulationEngine';
 import {
-  FIVE_A_SIDE_POSITIONS,
   isGoalkeeperPlayer,
   type HalftimeMatchState,
-  type PlayerPosition,
   type Team,
 } from '../types';
 import { CoachTipBanner, ManualLinkButton } from './CoachTutorial';
 import {
   type ActiveTab,
-  getPositionBadgeClasses,
   getStatLetterGrade,
   getUnifiedMoodPill,
   PlayerAvatar,
@@ -27,7 +31,7 @@ export function RosterView({
   team,
   halftimeState,
   isCampaignOver,
-  onSetPlayerPosition,
+  rehabUsedPlayerIdsThisWeek = [],
   onSetCaptain,
   onHealPlayerRehab,
   onNavigate,
@@ -35,33 +39,42 @@ export function RosterView({
   team: Team;
   halftimeState: HalftimeMatchState | null;
   isCampaignOver: boolean;
-  onSetPlayerPosition: (playerId: string, pos: PlayerPosition) => void;
+  rehabUsedPlayerIdsThisWeek?: string[];
   onSetCaptain: (playerId: string) => void;
   onHealPlayerRehab: (playerId: string) => void;
   onNavigate: (tab: ActiveTab) => void;
 }) {
+  const { language } = useLanguage();
   const [expandedTraits, setExpandedTraits] = useState<Record<string, boolean>>({});
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-white">
-            5-a-Side Squad &amp; Captaincy
+        <div className="space-y-1">
+          <h2 className="font-display text-xl font-extrabold text-[#f4efe6]">
+            {tr(language, '5-a-Side Squad & Captaincy', 'Quinteto y capitanía', '5人制スカッド＆キャプテン')}
           </h2>
-          <p className="text-sm text-slate-400">
-            1 GK, 2 DEF, 2 FWD. Review role OVR and energy at a glance, or expand detailed stats when needed.
+          <p className="text-sm text-[#ded6cc] max-w-[65ch]">
+            {tr(
+              language,
+              'Preset roles adapt automatically to your 5v5 formation. Review role OVR and energy at a glance, or expand detailed stats when needed.',
+              'Los puestos se ajustan automáticamente a tu formación 5v5. Revisa valoración y energía de un vistazo o despliega atributos.',
+              'ポジションは選択中の5人制陣形に合わせて自動で割り当てられます。各選手の総合値とスタミナを一目で確認できます。'
+            )}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <ManualLinkButton section="energy" label="Captain Aura & Traits Guide" />
+          <ManualLinkButton
+            section="energy"
+            label={tr(language, 'Captain Aura & Traits Guide', 'Guía de aura y rasgos', 'キャプテンオーラ・特性ガイド')}
+          />
           <button
             type="button"
             onClick={() => onNavigate('schedule')}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-md bg-[#f5f0e6] hover:bg-white text-[#161e29] text-xs font-display font-bold border border-[#161e29] shadow-[1px_1px_0_#0c120f] transition-[background-color,transform] duration-150 ease-out cursor-pointer active:translate-y-px"
           >
             <Calendar className="w-3.5 h-3.5" />
-            Open Training Planner
+            {tr(language, 'Training Sheet', 'Planilla de práctica', '練習シート')}
           </button>
         </div>
       </div>
@@ -69,8 +82,13 @@ export function RosterView({
       {!isCampaignOver && (
         <CoachTipBanner
           hintId="hint_roster_captain"
-          title="Roles & Captaincy"
-          body="Keep natural roles (1 GK, 2 DEF, 2 FWD) and pick a Captain to buff squad gains & stamina."
+          title={tr(language, 'Preset Roles & Captaincy', 'Puestos fijos y capitanía', '固定ポジションとキャプテン')}
+          body={tr(
+            language,
+            'Roles follow your active 5v5 formation (Nastya is always GK). Appoint a Captain to buff squad gains & stamina.',
+            'Los puestos siguen tu formación 5v5 activa (Nastya siempre ARQ). Elige capitana para potenciar mejoras y energía.',
+            '各選手の役割は選択中の陣形に連動します（ナスティアは常にGK）。キャプテンを任命してチームの成長とスタミナを強化しよう。'
+          )}
           guideSection="energy"
         />
       )}
@@ -82,12 +100,12 @@ export function RosterView({
             player.assignedPosition ?? player.position
           );
           const naturalPos = normalizePosition(player.position);
-          const isOutOfPosition = activePos !== naturalPos;
           const isOverworked = player.status.stress > 80;
-          const cond = getPlayerConditionSummary(player);
+          const cond = getPlayerConditionSummary(player, language);
           const mood = getUnifiedMoodPill(
             player.status.stamina,
-            player.status.stress
+            player.status.stress,
+            language
           );
           const gradeInfo = getStatLetterGrade(posRating);
           const traitProgress = getPlayerTraitProgress(player);
@@ -98,59 +116,52 @@ export function RosterView({
           return (
             <div
               key={player.id}
-              className={`bg-slate-900/75 border rounded-2xl p-5 flex flex-col justify-between space-y-4 ${
+              className={`border-[1.5px] rounded-md p-5 flex flex-col justify-between space-y-4 shadow-[3px_3px_0_#0c120f] ${
                 player.isCaptain
-                  ? 'border-amber-500/50 bg-gradient-to-b from-amber-950/15 to-slate-900/80'
-                  : 'border-slate-800/70'
+                  ? 'bg-[#fef9e7] border-[#161e29] text-[#161e29]'
+                  : 'bg-[#f5f0e6] border-[#161e29] text-[#161e29]'
               }`}
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-3.5 min-w-0">
                   <PlayerAvatar player={player} size="lg" />
-                  <div className="space-y-1.5 min-w-0">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span
-                        className={`text-[11px] font-semibold px-2 py-0.5 rounded border ${getPositionBadgeClasses(
-                          player.position
-                        )}`}
-                      >
-                        Natural: {naturalPos}
-                      </span>
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-display text-base font-extrabold text-[#161e29] truncate">
+                        {player.name}
+                      </h3>
                       {player.isCaptain && (
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35 flex items-center gap-1">
-                          <Crown className="w-3 h-3" /> Captain
+                        <span className="text-xs font-bold text-[#b45309] inline-flex items-center gap-1">
+                          <Crown className="w-3.5 h-3.5" /> {tr(language, 'Captain', 'Capitana', 'キャプテン')}
                         </span>
                       )}
                     </div>
-                    <h3 className="text-base font-bold text-white truncate">
-                      {player.name}
-                    </h3>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`text-xs px-2 py-0.5 rounded-lg border ${gradeInfo.badgeClass}`}
-                      >
-                        {gradeInfo.grade}
+                    <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums">
+                      <span className="font-bold text-[#161e29]">
+                        OVR {Math.round(posRating)} ({gradeInfo.grade})
                       </span>
-                      <span className="text-xs tabular-nums font-bold px-2 py-0.5 rounded-lg bg-slate-950/70 text-slate-200 border border-slate-800">
-                        OVR {Math.round(posRating)}
-                      </span>
-                      <span
-                        className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${mood.pillClass}`}
-                      >
-                        {mood.icon} {mood.label}
+                      <span className="text-[#475569]">
+                        · {tr(language, 'Natural:', 'Natural:', '適正:')}{' '}
+                        {player.secondaryPositions &&
+                        player.secondaryPositions.length > 0
+                          ? `${naturalPos}/${player.secondaryPositions.join('/')}`
+                          : naturalPos}
                       </span>
                     </div>
                     {(unlockedTraits.length > 0 || lockedTraits.length > 0) && (
-                      <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                        {unlockedTraits.map((item) => (
-                          <span
-                            key={item.trait.id}
-                            title={item.trait.summary}
-                            className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/35"
-                          >
-                            {item.trait.icon} {item.trait.name}
-                          </span>
-                        ))}
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5 text-xs">
+                        {unlockedTraits.map((item) => {
+                          const locTrait = localizeTrait(item.trait, language);
+                          return (
+                            <span
+                              key={item.trait.id}
+                              title={locTrait.summary}
+                              className="font-semibold text-[#92400e]"
+                            >
+                              {item.trait.icon} {locTrait.name}
+                            </span>
+                          );
+                        })}
                         {lockedTraits.length > 0 && (
                           <button
                             type="button"
@@ -160,58 +171,48 @@ export function RosterView({
                                 [player.id]: !prev[player.id],
                               }))
                             }
-                            className="text-[11px] px-2 py-0.5 rounded-full bg-slate-950/60 hover:bg-slate-800 text-slate-400 hover:text-slate-200 border border-slate-800/70 transition cursor-pointer"
+                            className="text-xs font-semibold text-[#475569] hover:text-[#161e29] underline underline-offset-2 cursor-pointer"
                           >
                             {showLockedTraits
-                              ? 'Hide locked ▲'
-                              : `+${lockedTraits.length} locked ▾`}
+                              ? tr(language, 'Hide locked', 'Ocultar', '未解放を隠す')
+                              : tr(
+                                  language,
+                                  `+${lockedTraits.length} locked`,
+                                  `+${lockedTraits.length} bloq.`,
+                                  `+${lockedTraits.length} 未解放`
+                                )}
                           </button>
                         )}
                         {showLockedTraits &&
-                          lockedTraits.map((item) => (
-                            <span
-                              key={item.trait.id}
-                              title={`Locked Trait — ${item.trait.summary}`}
-                              className="text-[11px] px-2 py-0.5 rounded-full bg-slate-950/60 text-slate-400 border border-slate-800/70"
-                            >
-                              {item.trait.name}:{' '}
-                              <strong className="text-slate-200 tabular-nums">
-                                {item.progressText}
-                              </strong>
-                            </span>
-                          ))}
+                          lockedTraits.map((item) => {
+                            const locTrait = localizeTrait(item.trait, language);
+                            return (
+                              <span
+                                key={item.trait.id}
+                                title={`${tr(language, 'Locked Trait', 'Rasgo bloqueado', '未解放の特性')} — ${locTrait.summary}`}
+                                className="text-xs text-[#475569]"
+                              >
+                                {locTrait.name}:{' '}
+                                <strong className="text-[#161e29] tabular-nums">
+                                  {item.progressText}
+                                </strong>
+                              </span>
+                            );
+                          })}
                       </div>
                     )}
                   </div>
                 </div>
 
-                {/* Role Selector & Captain Toggle */}
+                {/* Preset Role & Captain Toggle */}
                 <div className="flex flex-col items-end gap-2 shrink-0">
-                  <div>
-                    <label
-                      htmlFor={`pos-${player.id}`}
-                      className="text-[11px] text-slate-400 block text-right mb-0.5"
-                    >
-                      5v5 Role
-                    </label>
-                    <select
-                      id={`pos-${player.id}`}
-                      disabled={Boolean(halftimeState) || isCampaignOver}
-                      value={activePos}
-                      onChange={(e) =>
-                        onSetPlayerPosition(
-                          player.id,
-                          e.target.value as PlayerPosition
-                        )
-                      }
-                      className="rounded-lg bg-slate-950 border border-slate-700/80 px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-50"
-                    >
-                      {FIVE_A_SIDE_POSITIONS.map((pos) => (
-                        <option key={pos} value={pos}>
-                          {pos}
-                        </option>
-                      ))}
-                    </select>
+                  <div className="text-right">
+                    <span className="text-xs text-[#475569] block">
+                      {tr(language, '5v5 role', 'Puesto 5v5', '5v5 ポジション')}
+                    </span>
+                    <span className="font-display text-sm font-extrabold text-[#161e29]">
+                      {localizePositionShort(activePos, language)}
+                    </span>
                   </div>
 
                   {!player.isCaptain && (
@@ -219,78 +220,72 @@ export function RosterView({
                       type="button"
                       disabled={Boolean(halftimeState) || isCampaignOver}
                       onClick={() => onSetCaptain(player.id)}
-                      className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-amber-500/12 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="text-xs font-bold px-2.5 py-1 rounded-md bg-[#fde68a] hover:bg-[#fcd34d] text-[#161e29] border border-[#161e29] transition-[background-color] duration-150 ease-out cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      Appoint Captain
+                      {tr(language, 'Appoint Captain', 'Elegir capitana', 'キャプテンに任命')}
                     </button>
                   )}
                 </div>
               </div>
 
               {/* Unified Energy Gauge */}
-              <div className="p-3 rounded-xl bg-slate-950/55 border border-slate-800/60 space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-300 flex items-center gap-1.5">
-                    <span>⚡ Energy</span>
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${mood.pillClass}`}
-                    >
-                      {mood.icon} {mood.label}
+              <div className="p-3 rounded-md bg-[#2b2724] text-[#f4efe6] space-y-1.5">
+                <div className="flex items-center justify-between text-xs tabular-nums">
+                  <span className="font-semibold text-[#ded6cc] flex items-center gap-2">
+                    <span>{tr(language, 'Stamina', 'Energía', 'スタミナ')}</span>
+                    <span className="text-[#c4bab0]">
+                      · {mood.icon} {localizeMoodLabel(mood.label, language)}
                     </span>
                   </span>
-                  <span className="tabular-nums font-bold text-white">
+                  <span className="font-bold text-[#f4efe6]">
                     {player.status.stamina}%
                   </span>
                 </div>
-                <div className="h-2.5 w-full rounded-full bg-slate-800/80 overflow-hidden">
+                <div className="h-2 w-full rounded-full bg-[#14110f] overflow-hidden">
                   <div
-                    className={`h-full rounded-full transition-all duration-300 ${mood.barClass}`}
+                    className={`h-full transition-[width] duration-200 ease-out ${mood.barClass}`}
                     style={{ width: `${player.status.stamina}%` }}
                   />
                 </div>
               </div>
 
-              {isOutOfPosition && (
-                <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-950/35 border border-amber-500/35 text-xs text-amber-200">
-                  <div className="flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-                    <span>
-                      Out of position ({naturalPos} → {activePos}): -18% rating penalty.
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onSetPlayerPosition(player.id, player.position)}
-                    className="shrink-0 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-bold cursor-pointer"
-                  >
-                    Fix Role
-                  </button>
-                </div>
-              )}
-
               {(player.injuryWeeksRemaining ?? 0) > 0 && (
-                <div className="flex items-center gap-2 p-2.5 rounded-xl bg-rose-950/55 border border-rose-500/60 text-xs text-rose-200 font-medium">
-                  <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+                <div className="flex items-center gap-2 p-3 rounded-sm bg-[#ffe4e6] border-2 border-[#e11d48] text-xs text-[#9f1239] font-semibold">
+                  <AlertTriangle className="w-4 h-4 text-[#e11d48] shrink-0" />
                   <span>
-                    Injured ({player.injuryWeeksRemaining} wk):{' '}
-                    {player.injuryReason ?? 'Muscle strain'} (-38% effectiveness)
+                    {tr(
+                      language,
+                      `Injured (${player.injuryWeeksRemaining} wk): ${player.injuryReason ?? 'Muscle strain'} (-38% effectiveness)`,
+                      `Lesionada (${player.injuryWeeksRemaining} sem): ${player.injuryReason ?? 'Distensión muscular'} (-38% eficacia)`,
+                      `負傷中 (残り${player.injuryWeeksRemaining}週): ${player.injuryReason ?? '筋肉の張り'} (パフォーマンス -38%)`
+                    )}
                   </span>
                 </div>
               )}
 
               {player.isBurnedOut ? (
-                <div className="flex items-center gap-2 p-2.5 rounded-xl bg-red-950/60 border border-red-500/60 text-xs text-red-200 font-medium">
-                  <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+                <div className="flex items-center gap-2 p-3 rounded-sm bg-[#ffe4e6] border-2 border-[#e11d48] text-xs text-[#9f1239] font-semibold">
+                  <AlertTriangle className="w-4 h-4 text-[#e11d48] shrink-0" />
                   <span>
-                    Burned out: Forced onto mandatory Rest (-40 stress/wk) until recovered.
+                    {tr(
+                      language,
+                      'Burned out: Forced onto mandatory Rest (-40 stress/wk) until recovered.',
+                      'Agotamiento: descanso obligatorio (-40 estrés/sem) hasta recuperarse.',
+                      'バーンアウト: 回復するまで強制休養（毎週ストレス -40）。'
+                    )}
                   </span>
                 </div>
               ) : (
                 isOverworked && (
-                  <div className="flex items-center gap-2 p-2.5 rounded-xl bg-rose-950/40 border border-rose-500/35 text-xs text-rose-200">
-                    <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+                  <div className="flex items-center gap-2 p-3 rounded-sm bg-[#ffe4e6] border-2 border-[#e11d48] text-xs text-[#9f1239] font-semibold">
+                    <AlertTriangle className="w-4 h-4 text-[#e11d48] shrink-0" />
                     <span>
-                      High Jadedness (Stress &gt; 80): Weekly training gains are halved.
+                      {tr(
+                        language,
+                        'High Jadedness (Stress > 80): Weekly training gains are halved.',
+                        'Fatiga alta (Estrés > 80): las mejoras semanales se reducen a la mitad.',
+                        '蓄積疲労（ストレス 80超）: 週間トレーニングの成長が半減します。'
+                      )}
                     </span>
                   </div>
                 )
@@ -298,42 +293,61 @@ export function RosterView({
 
               {((player.injuryWeeksRemaining ?? 0) > 0 ||
                 player.isBurnedOut ||
-                cond.energyScore < 65) && (
-                <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/55 border border-slate-800/60 text-xs">
-                  <span className="text-slate-300">
-                    Physio Rehab (+22 Stamina • -18 Stress)
-                  </span>
-                  <button
-                    type="button"
-                    disabled={team.funds < 800 || Boolean(halftimeState)}
-                    onClick={() => onHealPlayerRehab(player.id)}
-                    className={`px-3 py-1.5 rounded-lg font-bold transition ${
-                      team.funds >= 800 && !halftimeState
-                        ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer'
-                        : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                    }`}
-                  >
-                    {halftimeState
-                      ? 'In Halftime'
-                      : team.funds >= 800
-                      ? 'Treat (¥800)'
-                      : 'Need ¥800'}
-                  </button>
-                </div>
-              )}
+                cond.energyScore < 65) && (() => {
+                const alreadyRehabbedThisWeek = rehabUsedPlayerIdsThisWeek.includes(
+                  player.id
+                );
+                const canRehab =
+                  !isCampaignOver &&
+                  !halftimeState &&
+                  !alreadyRehabbedThisWeek &&
+                  team.funds >= 800;
+                return (
+                  <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-sm bg-[#ebe3d3] border-2 border-[#0c120f] text-xs">
+                    <span className="text-[#161e29] font-semibold">
+                      {tr(
+                        language,
+                        'Physio Rehab (+22 Stamina • -18 Stress • 1/wk)',
+                        'Fisioterapia (+22 Energía • -18 Estrés • 1/sem)',
+                        'フィジオリハビリ (スタミナ+22 • ストレス-18 • 週1回)'
+                      )}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={!canRehab}
+                      onClick={() => onHealPlayerRehab(player.id)}
+                      className={`px-3.5 py-1.5 rounded-sm font-display font-bold uppercase text-xs border-2 transition ${
+                        canRehab
+                          ? 'bg-[#15803d] hover:bg-[#16a34a] text-white border-[#0c120f] shadow-[2px_2px_0_#0c120f] cursor-pointer'
+                          : 'bg-[#cbd5e1] text-[#64748b] border-[#94a3b8] cursor-not-allowed'
+                      }`}
+                    >
+                      {isCampaignOver
+                        ? tr(language, 'Season Over', 'Temporada cerrada', 'シーズン終了')
+                        : halftimeState
+                        ? tr(language, 'In Halftime', 'En descanso', 'ハーフタイム中')
+                        : alreadyRehabbedThisWeek
+                        ? tr(language, 'Treated This Wk', 'Tratada esta sem.', '今週治療済み')
+                        : team.funds >= 800
+                        ? tr(language, 'Treat (¥800)', 'Tratar (¥800)', '治療する (¥800)')
+                        : tr(language, 'Need ¥800', 'Falta ¥800', '¥800不足')}
+                    </button>
+                  </div>
+                );
+              })()}
 
               {player.isCaptain && player.captainStats && (
-                <div className="p-3 rounded-xl border bg-amber-950/20 border-amber-500/30 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                <div className="p-3 rounded-sm border-2 bg-[#fef3c7] border-[#d97706] flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#92400e] flex items-center gap-1.5">
                     <Crown className="w-3.5 h-3.5" />
-                    Captain Aura
+                    {tr(language, 'Captain Aura', 'Aura de capitana', 'キャプテンオーラ')}
                   </span>
                   <div className="flex flex-wrap items-center gap-2 text-xs">
                     {(
                       [
-                        ['Confidence', player.captainStats.confidence],
-                        ['Passion', player.captainStats.passion],
-                        ['Charisma', player.captainStats.charisma],
+                        [tr(language, 'Confidence', 'Confianza', '自信'), player.captainStats.confidence],
+                        [tr(language, 'Passion', 'Pasión', '情熱'), player.captainStats.passion],
+                        [tr(language, 'Charisma', 'Carisma', 'カリスマ'), player.captainStats.charisma],
                       ] as const
                     ).map(([label, val]) => {
                       const g = getStatLetterGrade(val);
@@ -341,11 +355,11 @@ export function RosterView({
                         <span
                           key={label}
                           title={`${label}: ${Math.round(val)}/100`}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/75 border border-slate-800 text-slate-200 font-semibold"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[#1e1b18] border border-[#0c120f] text-[#f4efe6] font-semibold"
                         >
                           <span>{label}</span>
                           <span
-                            className={`px-1.5 py-0.2 rounded text-[11px] border ${g.badgeClass}`}
+                            className={`px-1.5 py-0.2 rounded-sm text-[11px] border ${g.badgeClass}`}
                           >
                             {g.grade}
                           </span>
@@ -356,39 +370,46 @@ export function RosterView({
                 </div>
               )}
 
-              <details className="group rounded-xl bg-slate-950/55 border border-slate-800/60 p-3">
-                <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-semibold text-slate-300 hover:text-emerald-300">
-                  <span>Detailed Attributes &amp; Status</span>
-                  <span className="text-xs text-slate-400 group-open:rotate-180 transition-transform">
+              <details className="group rounded-sm bg-[#36302b] border-2 border-[#0c120f] p-3 text-[#f4efe6]">
+                <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-mono font-bold uppercase tracking-wider text-[#d8cfc4] hover:text-[#fde68a]">
+                  <span>
+                    {tr(
+                      language,
+                      'Detailed Attributes & Status',
+                      'Atributos detallados y estado',
+                      '詳細ステータス・コンディション'
+                    )}
+                  </span>
+                  <span className="text-xs text-[#b5aba0] group-open:rotate-180 transition-transform">
                     ▼
                   </span>
                 </summary>
 
-                <div className="pt-3.5 space-y-3.5 mt-2.5 border-t border-slate-800/70">
+                <div className="pt-3.5 space-y-3.5 mt-2.5 border-t border-[#524942]">
                   {isGoalkeeperPlayer(player) ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2.5">
                       <StatProgressBar
-                        label="Reflexes (GK)"
+                        label={tr(language, 'Reflexes (GK)', 'Reflejos (ARQ)', '反応速度 (GK)')}
                         value={player.attributes.reflexes}
                         colorClass="bg-amber-400"
                       />
                       <StatProgressBar
-                        label="Handling (GK)"
+                        label={tr(language, 'Handling (GK)', 'Manos (ARQ)', 'ハンドリング (GK)')}
                         value={player.attributes.handling}
                         colorClass="bg-sky-400"
                       />
                       <StatProgressBar
-                        label="Positioning (GK)"
+                        label={tr(language, 'Positioning (GK)', 'Ubicación (ARQ)', 'ポジショニング (GK)')}
                         value={player.attributes.positioning}
                         colorClass="bg-emerald-400"
                       />
                       <StatProgressBar
-                        label="Aerial Command (GK)"
+                        label={tr(language, 'Aerial Command (GK)', 'Juego aéreo (ARQ)', 'ハイボール処理 (GK)')}
                         value={player.attributes.aerial}
                         colorClass="bg-indigo-400"
                       />
                       <StatProgressBar
-                        label="Match Form"
+                        label={tr(language, 'Match Form', 'Forma', 'コンディション')}
                         value={player.form}
                         colorClass="bg-teal-400"
                       />
@@ -396,46 +417,46 @@ export function RosterView({
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2.5">
                       <StatProgressBar
-                        label="Pace"
+                        label={tr(language, 'Pace', 'Ritmo', 'スピード')}
                         value={player.attributes.pace}
                         colorClass="bg-sky-400"
                       />
                       <StatProgressBar
-                        label="Shooting"
+                        label={tr(language, 'Shooting', 'Tiro', 'シュート')}
                         value={player.attributes.shooting}
                         colorClass="bg-rose-400"
                       />
                       <StatProgressBar
-                        label="Passing"
+                        label={tr(language, 'Passing', 'Pase', 'パス')}
                         value={player.attributes.passing}
                         colorClass="bg-emerald-400"
                       />
                       <StatProgressBar
-                        label="Defending"
+                        label={tr(language, 'Defending', 'Defensa', 'ディフェンス')}
                         value={player.attributes.defending}
                         colorClass="bg-indigo-400"
                       />
                       <StatProgressBar
-                        label="Physical"
+                        label={tr(language, 'Physical', 'Físico', 'フィジカル')}
                         value={player.attributes.physical}
                         colorClass="bg-amber-400"
                       />
                       <StatProgressBar
-                        label="Match Form"
+                        label={tr(language, 'Match Form', 'Forma', 'コンディション')}
                         value={player.form}
                         colorClass="bg-teal-400"
                       />
                     </div>
                   )}
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-3 border-t border-slate-800/70">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-3 border-t border-[#524942]">
                     <StatProgressBar
-                      label="Stamina"
+                      label={tr(language, 'Stamina', 'Resistencia', 'スタミナ')}
                       value={player.status.stamina}
                       colorClass="bg-emerald-400"
                     />
                     <StatProgressBar
-                      label="Stress"
+                      label={tr(language, 'Stress', 'Estrés', 'ストレス')}
                       value={player.status.stress}
                       colorClass={
                         player.status.stress > 80
@@ -446,30 +467,30 @@ export function RosterView({
                       }
                     />
                     <StatProgressBar
-                      label="Morale"
+                      label={tr(language, 'Morale', 'Moral', 'モチベーション')}
                       value={player.status.morale}
                       colorClass="bg-purple-400"
                     />
                   </div>
 
                   {!player.isCaptain && player.captainStats && (
-                    <div className="pt-3 border-t border-slate-800/70 space-y-2">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">
-                        Potential Captaincy Aura
+                    <div className="pt-3 border-t border-[#524942] space-y-2">
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#b5aba0] block">
+                        {tr(language, 'Potential Captaincy Aura', 'Aura potencial de capitana', 'キャプテン適正オーラ')}
                       </span>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <StatProgressBar
-                          label="Confidence"
+                          label={tr(language, 'Confidence', 'Confianza', '自信')}
                           value={player.captainStats.confidence}
                           colorClass="bg-emerald-400"
                         />
                         <StatProgressBar
-                          label="Passion"
+                          label={tr(language, 'Passion', 'Pasión', '情熱')}
                           value={player.captainStats.passion}
                           colorClass="bg-sky-400"
                         />
                         <StatProgressBar
-                          label="Charisma"
+                          label={tr(language, 'Charisma', 'Carisma', 'カリスマ')}
                           value={player.captainStats.charisma}
                           colorClass="bg-purple-400"
                         />

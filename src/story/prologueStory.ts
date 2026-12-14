@@ -1,0 +1,127 @@
+import type { StoryScene } from './naraStory';
+
+/**
+ * Shared Season Opening Prologue locked before Captain Selection.
+ * Starts right outside the gym with a brief introduction to the coach,
+ * naming the squad with Amelia, and meeting the five players on court.
+ */
+export const OPENING_PROLOGUE_SCENE: StoryScene = {
+  id: 'story_opening_prologue',
+  kind: 'chapter',
+  mood: 'main_menu',
+  trackId: 'main_menu',
+  chapterLabel: 'PROLOGUE',
+  title: 'Peeling Sneakers & First Whistle',
+  unlockHint: 'Season Start • Before Captain Selection',
+  shouldTrigger: (state) => !state.hasCompletedOpeningPrologue,
+  beats: [
+    {
+      id: 'op_1',
+      speakerName: 'Coach (Narrator)',
+      location: 'Gymnasium • Entrance',
+      text: 'After how things ended in the higher divisions, I have been pulling fast-food shifts to cover rent. When an emergency text asked if I could coach a U-12 girls team by four, I stared at the utility notice on my table and answered yes. Pride does not keep the lights on.',
+    },
+    {
+      id: 'op_2',
+      speakerName: 'Amelia',
+      avatarKey: 'avatar_amelia_advisor',
+      location: 'Gymnasium • Doorway',
+      text: 'You’re the new Míster? Thank goodness you came. Take a coffee before it goes cold.',
+    },
+    {
+      id: 'op_2b',
+      speakerName: 'Coach (Narrator)',
+      location: 'Gymnasium • Doorway',
+      text: 'Well, life can’t be that bad with a cute assistant.',
+    },
+    {
+      id: 'op_2c',
+      speakerName: 'Amelia',
+      avatarKey: 'avatar_amelia_advisor',
+      location: 'Gymnasium • Doorway',
+      text: 'The old committee stopped answering calls last month, the janitor walked before that, and nobody has run a real session here since. Before we step onto the court, the league sheet still needs a club name.',
+    },
+    {
+      id: 'op_3_name',
+      speakerName: 'Coach (Narrator)',
+      location: 'Gymnasium • Doorway',
+      text: 'Amelia holds out a battered registration sheet with a blank club line waiting at the top.',
+      inputPrompt: {
+        label: 'NAME THE TEAM',
+        placeholder: 'Northstar Futsal 5',
+        defaultValue: 'Northstar Futsal 5',
+        maxLength: 30,
+        presets: ['Northstar Futsal 5', 'Northstar FC', 'Valkyrie 5'],
+      },
+    },
+    {
+      id: 'op_4',
+      speakerName: 'Coach (Narrator)',
+      location: 'Gymnasium • Main Court',
+      text: 'Inside, five kids drift across dusty hardwood in mismatched jerseys with no cones and half-flat balls. Barely ten seconds in, #9 traps a loose ball with her heel, flicks it straight over her teammate’s head, and taps it into an unguarded net.',
+    },
+    {
+      id: 'op_11',
+      mood: 'character_inst',
+      trackId: 'giovanna_inst',
+      hardCut: true,
+      speakerName: 'Giovanna Soares',
+      avatarKey: 'avatar_vance_fwd',
+      expression: 'neutral',
+      location: 'Gymnasium • Warmups',
+      text: 'Too slow again, Mara~ Wake me up when someone on this court actually tries.',
+    },
+    {
+      id: 'op_12',
+      speakerName: 'Mara Laurent',
+      avatarKey: 'avatar_aoyama_def',
+      expression: 'serious',
+      location: 'Gymnasium • Warmups',
+      text: 'Try that again and I’m snapping your shin smooth off.',
+    },
+    {
+      id: 'op_13',
+      speakerName: 'Giovanna Soares',
+      avatarKey: 'avatar_vance_fwd',
+      expression: 'fired_up',
+      location: 'Gymnasium • Warmups',
+      text: 'Ooh, scary! Gotta catch me first, slowpoke!',
+    },
+    {
+      id: 'op_14',
+      speakerName: 'Nara Giannini',
+      avatarKey: 'avatar_silva_fwd',
+      expression: 'surprised',
+      location: 'Gymnasium • Sideline Bench',
+      text: 'Ah, M-Míster?! Sorry, nobody told us what time practice even started, I was still tying my—',
+    },
+    {
+      id: 'op_15',
+      speakerName: 'Sofia Varga',
+      avatarKey: 'avatar_sofia_def',
+      expression: 'serious',
+      location: 'Gymnasium • Center Circle',
+      text: 'Practice started at four. It’s 4:03, Míster.',
+    },
+    {
+      id: 'op_16',
+      speakerName: 'Nastya Abramovic',
+      avatarKey: 'avatar_lindqvist_gk',
+      expression: 'neutral',
+      location: 'Gymnasium • Goalbox',
+      text: 'Two shadows at the gate and zero locks ahead of me, Míster. Did you come to seal this door, or watch it rot?',
+    },
+    {
+      id: 'op_17',
+      speakerName: 'Coach (Narrator)',
+      location: 'Gymnasium • Center Court',
+      text: 'Down by the goalbox, Nastya finishes taping her gloves beside a worn #1 locker peg. Five kids pulling in five opposite directions, with five days left until Sunday’s league opener.',
+    },
+    {
+      id: 'op_18',
+      speakerName: 'Amelia',
+      location: 'Gymnasium • Scorer’s Table',
+      text: 'Talent isn’t the problem, Míster. Getting them to pull in the same direction is. Scouting files are all yours. Now tell me: who wears the captain’s armband first?',
+    },
+  ],
+};

@@ -1,0 +1,21 @@
+# Idol Manager Sim — Project Rules
+
+## Narrative & Character Dialogue
+- **Address the coach as `Míster`**: Unless explicitly instructed otherwise, all characters (squad players and staff such as Amelia) must refer to the coach as **Míster** in spoken dialogue (`src/dialogueEngine.ts`, `src/story/*.ts`, and UI event text).
+  - Keep internal beat metadata (`speakerName: 'Coach'`, `speakerName: 'Coach (Narrator)'`) and generic lowercase nouns (`"a coach"`, `"her coach"`) unchanged.
+- **Girls Use First Names With Each Other**: Unless explicitly instructed otherwise, all girls on the squad address and refer to each other by their first names (`Giovanna`/`Gio`, `Nara`/`Na`, `Sofia`, `Mara`) in spoken dialogue rather than surnames.
+- **Natural, Non-Verbose Dialogue**: Write spoken lines the way people (especially 12-year-olds) actually talk—short, blunt, and direct. Avoid padded similes, piling on extra clauses when angry (prefer `"Try that again and I’m snapping your shin smooth off."` over wordy threats), and characters over-explaining their own motives or psychology out loud; show feelings through deflection, silence, or action instead.
+- **Minimal Em-Dashes (`—`)**: Avoid using em-dashes as a default pause or clause connector in dialogue, narration, and choice labels. Use periods, commas, colons, or separate sentences instead, reserving `—` strictly for genuine mid-sentence interruptions/cutoffs (e.g., `"Wait—"` or `"I rushed my foot again—"`).
+- **Natural Timeframes in Dialogue & Narration**: Never have characters or narration say game-UI labels like `Week 2`, `Week 6`, or `Week 12`. Use natural speech like `last week`, `next week`, `a few days ago`, `in a couple weeks`, `back on day one`, `the mid-season cut`, `Nationals`, or `the finals` (keep `Week X` only in `chapterLabel` and `unlockHint` metadata).
+- **No Clash With the 2D Match Visualizer**: Never script fixed official Sunday match scores or claim a starter failed/was shut down in a league fixture. Anchor tactical turning points, benchings, and "there is always someone better" moments in midweek training, film review, closed-door practice tests, or off-court scenes.
+
+## Character Art & 2.5D Animation
+- **No Facial Squash**: Vertical breathing displacement must stay uniform (`1.0`) across chest, neck, face, eyes, glasses, and skull.
+- **No Neck-Cut Shearing**: Pivot upper-body sway from the hips (`y ≈ 950–960`) rather than slicing horizontally through necks, chokers, or hands resting near the face.
+- **Coherent Limbs & Hair**: Place primary leg lift absorption below hems and lowered hands, and exclude skin pixels from secondary hair masks so arms and shoulders never distort.
+
+## Futsal 2D Visualizer Tactics & Spatial Flow (`src/components/Futsal2DPitch.tsx`)
+- **5v5 Hard-Court Geometry (`4+1`)**: Reason strictly around 5v5 indoor futsal—never 11v11 spacing or static grids. Roles are fluid (`Fixo` rest-defense/angles, `Alas` width/diagonals, `Pívot` high hold-up/layoff, `GK` active 5th build-up outlet); track key zones (ball-side flank/pocket, central corridor, weak side/far post, touchline/corner traps).
+- **Action-Reaction Rotations & Tempo**: Treat formations (`1-1-2-1`, `1-2-2`, etc.) as starting shapes, not fixed cages. When a player vacates a lane or cuts diagonally, teammates cycle cleanly to preserve width, depth, passing triangles, and rest-defense without crowding the same lane. Prioritize clean passing angles, 1–2 touch tempo, *de cara* third-man layoffs, and trap-escape support over forced solo dribbles into crowded zones.
+- **Synchronized *Vasculación* & Transitions**: Defend as a connected 4-player block shifting laterally and vertically toward the ball to shrink central seams and funnel play into touchline traps, while the weak-side defender balances far-post/central danger against ball-watching. Counter vertically on real numerical advantage; otherwise reset cleanly into positional structure.
+- **Change & Verification Standard**: Every tactical change to `Futsal2DPitch.tsx` must name the **phase of play** (`build-up / trap escape`, `positional attack`, `defensive vasculación`, or `transition`), state its **spatial trigger and trade-off/risk**, preserve exact **180° home/away symmetry**, and pass unit + headless telemetry tests.

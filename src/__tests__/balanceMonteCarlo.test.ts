@@ -7,6 +7,7 @@ import {
 import { FACILITY_CATALOG, getScheduledFixtureForWeek } from '../mockData';
 import {
   computeSquadZonePreview,
+  getRecommendedWeeklyCamp,
   getSquadEnergySummary,
 } from '../simulationEngine';
 import type { FormationType, SquadCampId, TacticalStyle } from '../types';
@@ -14,6 +15,7 @@ import type { FormationType, SquadCampId, TacticalStyle } from '../types';
 type StrategyId =
   | 'optimal_counter'
   | 'balanced_casual'
+  | 'one_trick_spam'
   | 'spotlight_chaser'
   | 'auto_sim_only'
   | 'no_scout_rush';
@@ -21,8 +23,8 @@ type StrategyId =
 interface SimSummary {
   strategy: StrategyId;
   runs: number;
-  survivedWeek6Pct: number;
-  qualifiedWeek11Pct: number;
+  qualifiedTourneyPct: number;
+  reachedFinalePct: number;
   championPct: number;
   runnerUpPct: number;
   avgLeaguePoints: number;
@@ -129,7 +131,11 @@ function runSimulatedCampaign(strategy: StrategyId): {
           }
         }
       }
-    } else if (strategy === 'balanced_casual' || strategy === 'spotlight_chaser') {
+    } else if (
+      strategy === 'balanced_casual' ||
+      strategy === 'spotlight_chaser' ||
+      strategy === 'one_trick_spam'
+    ) {
       const priorityIds = [
         'tactical_analysis_suite',
         'strength_gym',
@@ -161,73 +167,101 @@ function runSimulatedCampaign(strategy: StrategyId): {
       }
     }
 
-    // 3. Choose Whole-Team Camp
-    let campId: SquadCampId = 'camp_scrimmage';
-    if (strategy === 'no_scout_rush') {
-      campId = 'camp_attack';
-    } else if (strategy === 'spotlight_chaser') {
-      // Greedily grabs weekly spotlighted camps unless energy drops below 40% avg / 32% min
-      const spaSpotlight = state.weeklySpotlights.find(
-        (s) => s.campId === 'camp_recovery'
+    // 3. Choose 3 Mandatory Training / Recovery Slots across Mon–Fri
+    for (let slot = 0; slot < 3; slot++) {
+      const slotEnergy = getSquadEnergySummary(state.team.players);
+      const unclaimedSpotlights = state.weeklySpotlights.filter(
+        (sp) => !(state.usedSpotlightCampIdsThisWeek ?? []).includes(sp.campId)
       );
-      if (energy.avgStamina < 40 || energy.minStamina < 32) {
-        campId = 'camp_recovery';
-      } else if (spaSpotlight && energy.avgStamina < 65) {
-        campId = 'camp_recovery';
-      } else if (state.weeklySpotlights.length > 0) {
-        campId = state.weeklySpotlights[0]!.campId;
-      } else {
-        campId = 'camp_scrimmage';
-      }
-    } else if (strategy === 'optimal_counter') {
-      if (
-        energy.avgStamina < 58 ||
-        energy.minStamina < 48 ||
-        energy.avgStress > 58
-      ) {
-        campId = 'camp_recovery';
-      } else if (fixture.zoneRatings.attack > fixture.zoneRatings.defense + 4) {
-        campId = 'camp_defense';
-      } else if (fixture.zoneRatings.midfield >= fixture.zoneRatings.attack) {
-        campId = 'camp_possession_gk';
-      } else {
-        campId = week % 3 === 0 ? 'camp_scrimmage' : 'camp_attack';
-      }
-    } else {
-      // balanced_casual
-      if (energy.avgStamina < 46) {
-        campId = 'camp_recovery';
-      } else {
-        const rotation: SquadCampId[] = [
-          'camp_scrimmage',
-          'camp_attack',
-          'camp_defense',
-          'camp_possession_gk',
-        ];
-        campId = rotation[(week - 1) % rotation.length]!;
-      }
-    }
 
-    state = gameReducer(state, {
-      type: 'SELECT_SQUAD_CAMP',
-      payload: { campId },
-    });
-    state = gameReducer(state, { type: 'RUN_WEEKLY_CAMP' });
-    if (state.lastCampOutcome === 'slump') slumps += 1;
-    for (const p of state.team.players) {
-      if ((p.injuryWeeksRemaining ?? 0) > 0) injuriesSeen += 1;
-    }
+      let campId: SquadCampId = 'camp_scrimmage';
+      if (strategy === 'no_scout_rush') {
+        campId = 'camp_attack';
+      } else if (strategy === 'one_trick_spam') {
+        // Spams only Attack drills while resting cleanly on Slot 3 (tests one-dimensional training)
+        campId =
+          slot === 2 || slotEnergy.avgStamina < 52
+            ? 'camp_recovery'
+            : 'camp_attack';
+      } else if (strategy === 'spotlight_chaser') {
+        const spaSpotlight = unclaimedSpotlights.find(
+          (s) => s.campId === 'camp_recovery'
+        );
+        if (slotEnergy.avgStamina < 48 || slotEnergy.minStamina < 38) {
+          campId = 'camp_recovery';
+        } else if (spaSpotlight && slotEnergy.avgStamina < 72) {
+          campId = 'camp_recovery';
+        } else if (unclaimedSpotlights.length > 0) {
+          campId = unclaimedSpotlights[0]!.campId;
+        } else {
+          campId = 'camp_scrimmage';
+        }
+      } else if (strategy === 'optimal_counter') {
+        const currentZones = computeSquadZonePreview(
+          state.team.players,
+          state.team.formation,
+          state.team.tacticalStyle,
+          {
+            unlockedFacilities: state.team.unlockedFacilities,
+            opponentTactic: fixture.favoredTactic,
+            opponentFormation: fixture.opponentFormation,
+            activeMatchPrep: state.activeMatchPrep,
+            freshBounce: state.freshBounceActive,
+          }
+        );
+        if (
+          slotEnergy.avgStamina < 55 ||
+          slotEnergy.minStamina < 44 ||
+          slotEnergy.avgStress > 58 ||
+          (slot === 2 && !state.freshBounceActive && slotEnergy.avgStamina < 70)
+        ) {
+          campId = 'camp_recovery';
+        } else {
+          campId = getRecommendedWeeklyCamp({
+            players: state.team.players,
+            ourZones: currentZones,
+            opponentZones: fixture.zoneRatings,
+            weeklySpotlights: unclaimedSpotlights,
+            funds: state.team.funds,
+            completedCampsThisWeek: state.completedCampsThisWeek,
+          }).campId;
+        }
+      } else {
+        // balanced_casual
+        if (slotEnergy.avgStamina < 52) {
+          campId = 'camp_recovery';
+        } else {
+          const rotation: SquadCampId[] = [
+            'camp_scrimmage',
+            'camp_attack',
+            'camp_defense',
+            'camp_possession_gk',
+          ];
+          campId = rotation[((week - 1) * 3 + slot) % rotation.length]!;
+        }
+      }
 
-    // Resolve any triggered Captain Event immediately
-    if (state.activeCaptainEvent) {
-      const choiceIdx = strategy === 'optimal_counter' ? 2 : 0;
-      const choice =
-        state.activeCaptainEvent.choices[choiceIdx] ??
-        state.activeCaptainEvent.choices[0]!;
       state = gameReducer(state, {
-        type: 'RESOLVE_CAPTAIN_EVENT',
-        payload: { choiceId: choice.id },
+        type: 'SELECT_SQUAD_CAMP',
+        payload: { campId },
       });
+      state = gameReducer(state, { type: 'RUN_WEEKLY_CAMP' });
+      if (state.lastCampOutcome === 'slump') slumps += 1;
+      for (const p of state.team.players) {
+        if ((p.injuryWeeksRemaining ?? 0) > 0) injuriesSeen += 1;
+      }
+
+      // Resolve any triggered Captain Event immediately before the next slot
+      if (state.activeCaptainEvent) {
+        const choiceIdx = strategy === 'optimal_counter' ? 2 : 0;
+        const choice =
+          state.activeCaptainEvent.choices[choiceIdx] ??
+          state.activeCaptainEvent.choices[0]!;
+        state = gameReducer(state, {
+          type: 'RESOLVE_CAPTAIN_EVENT',
+          payload: { choiceId: choice.id },
+        });
+      }
     }
 
     // 4. Optional Scouting
@@ -272,8 +306,8 @@ function runSimulatedCampaign(strategy: StrategyId): {
     let chosenTactic: TacticalStyle = isScouted
       ? fixture.recommendedCounter
       : strategy === 'no_scout_rush'
-      ? 'Attacking'
-      : 'Balanced';
+        ? 'Attacking'
+        : 'Balanced';
     if (
       strategy === 'optimal_counter' &&
       fixture.bossPerk?.id === 'cobra_counter' &&
@@ -291,10 +325,10 @@ function runSimulatedCampaign(strategy: StrategyId): {
     const chosenFormation: FormationType =
       strategy === 'optimal_counter'
         ? pickBestFormation(
-            state,
-            isScouted ? fixture.favoredTactic : undefined,
-            isScouted ? fixture.opponentFormation : undefined
-          )
+          state,
+          isScouted ? fixture.favoredTactic : undefined,
+          isScouted ? fixture.opponentFormation : undefined
+        )
         : '1-2-2';
 
     state = gameReducer(state, {
@@ -333,8 +367,8 @@ function runSimulatedCampaign(strategy: StrategyId): {
 }
 
 function runMonteCarlo(strategy: StrategyId, runs = 300): SimSummary {
-  let survivedW6 = 0;
-  let qualifiedW11 = 0;
+  let qualifiedTourney = 0;
+  let reachedFinale = 0;
   let champions = 0;
   let runnerUps = 0;
   let totalPts = 0;
@@ -350,14 +384,17 @@ function runMonteCarlo(strategy: StrategyId, runs = 300): SimSummary {
     const { finalState, slumps, injuriesSeen, shootouts } =
       runSimulatedCampaign(strategy);
     const reachedWeek = finalState.week;
-    if (reachedWeek > 7 || (reachedWeek === 7 && finalState.campaignStatus !== 'eliminated')) {
-      survivedW6 += 1;
+    if (
+      reachedWeek > 10 ||
+      (reachedWeek === 10 && finalState.campaignStatus !== 'eliminated')
+    ) {
+      qualifiedTourney += 1;
     }
     if (
       finalState.campaignStatus === 'champion' ||
       finalState.campaignStatus === 'runner_up'
     ) {
-      qualifiedW11 += 1;
+      reachedFinale += 1;
     }
     if (finalState.campaignStatus === 'champion') champions += 1;
     if (finalState.campaignStatus === 'runner_up') runnerUps += 1;
@@ -376,11 +413,11 @@ function runMonteCarlo(strategy: StrategyId, runs = 300): SimSummary {
     const capAvg = cap
       ? 'shooting' in cap.attributes
         ? Math.round(
-            (cap.attributes.shooting +
-              cap.attributes.pace +
-              cap.attributes.passing) /
-              3
-          )
+          (cap.attributes.shooting +
+            cap.attributes.pace +
+            cap.attributes.passing) /
+          3
+        )
         : 30
       : 30;
     totalCapOvr += capAvg;
@@ -389,8 +426,8 @@ function runMonteCarlo(strategy: StrategyId, runs = 300): SimSummary {
   return {
     strategy,
     runs,
-    survivedWeek6Pct: Math.round((survivedW6 / runs) * 100),
-    qualifiedWeek11Pct: Math.round((qualifiedW11 / runs) * 100),
+    qualifiedTourneyPct: Math.round((qualifiedTourney / runs) * 100),
+    reachedFinalePct: Math.round((reachedFinale / runs) * 100),
     championPct: Math.round((champions / runs) * 100),
     runnerUpPct: Math.round((runnerUps / runs) * 100),
     avgLeaguePoints: Math.round((totalPts / runs) * 10) / 10,
@@ -408,24 +445,40 @@ describe('12-Week Campaign Monte Carlo Playability Simulation', () => {
   it('verifies strategy differentiation, economy balance, and progression curve across 300 runs per strategy', () => {
     const optimal = runMonteCarlo('optimal_counter', 300);
     const casual = runMonteCarlo('balanced_casual', 300);
+    const oneTrickSpam = runMonteCarlo('one_trick_spam', 300);
     const spotlightChaser = runMonteCarlo('spotlight_chaser', 300);
     const autoSimOnly = runMonteCarlo('auto_sim_only', 300);
     const rush = runMonteCarlo('no_scout_rush', 300);
 
     console.log('\n=== 12-WEEK MONTE CARLO BALANCE REPORT (300 RUNS EACH) ===');
-    console.table([optimal, casual, spotlightChaser, autoSimOnly, rush]);
+    console.table([
+      optimal,
+      casual,
+      oneTrickSpam,
+      spotlightChaser,
+      autoSimOnly,
+      rush,
+    ]);
 
-    // 1. Optimal tactical management should meaningfully outperform casual & no-rest/no-scout play
-    expect(optimal.survivedWeek6Pct).toBeGreaterThan(rush.survivedWeek6Pct);
+    // 1. Optimal tactical management should meaningfully outperform casual, one-trick spamming & no-rest/no-scout play
+    expect(optimal.qualifiedTourneyPct).toBeGreaterThan(rush.qualifiedTourneyPct);
     expect(optimal.avgLeaguePoints).toBeGreaterThan(rush.avgLeaguePoints);
+    expect(optimal.avgLeaguePoints).toBeGreaterThan(oneTrickSpam.avgLeaguePoints);
+    expect(optimal.championPct).toBeGreaterThan(oneTrickSpam.championPct);
     expect(optimal.avgLeaguePoints).toBeGreaterThan(casual.avgLeaguePoints);
     expect(optimal.avgLeaguePoints).toBeGreaterThan(autoSimOnly.avgLeaguePoints);
+
+    // 1b. Mindless one-trick spam should NOT sleepwalk to the championship, and optimal play should be rewarded
+    expect(oneTrickSpam.championPct).toBeLessThanOrEqual(12);
+    expect(optimal.championPct).toBeGreaterThanOrEqual(30);
+    expect(optimal.championPct).toBeGreaterThan(casual.championPct + 15);
+    expect(optimal.avgFinalFunds).toBeLessThan(30000);
 
     // 2. Traits should actually unlock during a 12-week run for smart managers
     expect(optimal.avgTraitsUnlocked).toBeGreaterThanOrEqual(1);
 
     // 3. No-rest rushing should suffer notably more slumps than energy-managed play
     expect(rush.avgSlumpsPerRun).toBeGreaterThan(optimal.avgSlumpsPerRun);
-  });
+  }, 20000);
 });
 
